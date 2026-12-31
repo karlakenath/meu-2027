@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFBF5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="Meu 2027 — hábitos diários, metas por trimestre e revisão semanal, 100% offline.">
+  <title>Meu 2027</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600;1,9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-titles">
+        <div class="brand-row">
+          <h1 class="app-title"><span class="app-title-text">Meu 2027</span><span class="app-title-sparkle" aria-hidden="true">✦</span></h1>
+        </div>
+        <p id="header-subtitle" class="header-subtitle">Carregando...</p>
+      </div>
+      <button type="button" id="btn-open-backup" class="icon-pill-btn backup-pill-btn" aria-label="Abrir backup e configurações">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+          <polyline points="17 21 17 13 7 13 7 21"/>
+          <polyline points="7 3 7 8 15 8"/>
+        </svg>
+        <span>Backup</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <!-- PANEL 1: HOJE -->
+      <section id="panel-hoje" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-btn-hoje">
+        <!-- Capa de Sonhos (Carrossel 3D rápido) -->
+        <div class="vision-section">
+          <div class="section-header vision-header">
+            <h2 class="section-title vision-title">Meu Mapa de Sonhos</h2>
+            <span class="vision-hint-pill">Arraste →</span>
+          </div>
+          <div id="vision-board" class="vision-stage" role="region" aria-label="Capa de sonhos de 2027"></div>
+          <div id="vision-dots" class="vision-dots" role="tablist" aria-label="Selecionar sonho"></div>
+        </div>
+
+        <!-- Week Strip -->
+        <div class="week-strip-wrap">
+          <div id="week-strip" class="week-strip" role="group" aria-label="Dias da semana"></div>
+          <div class="selected-day-bar">
+            <span id="selected-day-label" class="selected-day-label">Hoje</span>
+            <button type="button" id="btn-go-today" class="text-btn hidden">Voltar para hoje</button>
+          </div>
+        </div>
+
+        <!-- Weekly Progress Card -->
+        <div class="card progress-card">
+          <div class="progress-card-top">
+            <div>
+              <p class="eyebrow">Progresso da semana</p>
+              <div class="big-score">
+                <span id="week-score-current">0</span>
+                <span class="big-score-sep">/</span>
+                <span id="week-score-total" class="big-score-total">42</span>
+              </div>
+            </div>
+            <div class="today-badge" id="day-score-badge">
+              <span id="day-score-value">0/6</span>
+              <span class="today-badge-label">no dia</span>
+            </div>
+          </div>
+
+          <div class="bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="42" aria-valuenow="0" id="week-progress-bar">
+            <div class="bar-fill" id="week-bar-fill" style="width: 0%;"></div>
+            <div class="bar-goal-marker" style="left: 71.43%;" title="Meta semanal: 30 de 42">
+              <span class="bar-goal-tag">30</span>
+            </div>
+          </div>
+
+          <div class="progress-card-foot">
+            <span id="week-goal-status" class="status-text">Faltam 30 para a meta semanal! ✨ Você está construindo o seu futuro 🚀</span>
+            <span id="week-percent-label" class="mono-muted">0%</span>
+          </div>
+        </div>
+
+        <!-- 6 Daily Checkboxes -->
+        <div class="section-header">
+          <h2 class="section-title">🌈 Checklist diário</h2>
+          <span class="section-hint">Toque para celebrar ✨</span>
+        </div>
+        <div id="habits-list" class="habits-list"></div>
+
+        <!-- Quick Action: + Ideia Rápida (Gradiente Vibrante Coral → Roxo) -->
+        <div class="quick-actions quick-actions-single">
+          <button type="button" id="btn-open-idea" class="action-btn action-btn-idea action-btn-full">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Ideia rápida 💡</span>
+          </button>
+        </div>
+
+        <!-- Quick Ideas Section -->
+        <div class="section-header section-header-wrap">
+          <h2 class="section-title">💡 Ideias rápidas</h2>
+          <div class="filter-chips" id="idea-filter-chips" role="group" aria-label="Filtrar ideias">
+            <button type="button" class="chip chip-todas is-active" data-idea-filter="todas">Todas</button>
+            <button type="button" class="chip chip-reels" data-idea-filter="reels">Reels</button>
+            <button type="button" class="chip chip-criativo" data-idea-filter="criativo">Criativo</button>
+          </div>
+        </div>
+        <div id="ideas-list" class="card-list"></div>
+      </section>
+
+      <!-- PANEL 2: METAS 2027 -->
+      <section id="panel-metas" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-metas" hidden>
+        <!-- Summary Bar -->
+        <div class="card goals-summary-card">
+          <div class="goals-summary-top">
+            <div>
+              <p class="eyebrow">Visão geral 2027</p>
+              <div class="big-score">
+                <span id="goals-overall-percent">0%</span>
+              </div>
+            </div>
+            <div class="summary-stats">
+              <div class="stat-pill">
+                <strong id="goals-count">7</strong>
+                <span>metas</span>
+              </div>
+              <div class="stat-pill">
+                <strong id="goals-substeps-done">0/0</strong>
+                <span>sub-etapas</span>
+              </div>
+            </div>
+          </div>
+          <div class="bar-track bar-track-sm">
+            <div class="bar-fill" id="goals-overall-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Quarter Filters -->
+        <div class="quarter-bar">
+          <div class="filter-chips" id="quarter-filter-chips" role="group" aria-label="Filtrar por trimestre">
+            <button type="button" class="chip is-active" data-quarter="todos">Todos</button>
+            <button type="button" class="chip" data-quarter="T1">T1</button>
+            <button type="button" class="chip" data-quarter="T2">T2</button>
+            <button type="button" class="chip" data-quarter="T3">T3</button>
+            <button type="button" class="chip" data-quarter="T4">T4</button>
+          </div>
+          <span class="sort-caption">Ordem: prioridade → trimestre</span>
+        </div>
+
+        <!-- Goals List -->
+        <div id="goals-list" class="goals-list"></div>
+
+        <button type="button" id="btn-new-goal" class="btn-secondary-full">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>Nova meta</span>
+        </button>
+      </section>
+
+      <!-- PANEL 3: REVISÃO -->
+      <section id="panel-revisao" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-revisao" hidden>
+        <!-- Current Week Card -->
+        <div class="card review-head-card">
+          <div class="review-head-top">
+            <div>
+              <p class="eyebrow">Revisão de domingo</p>
+              <h2 id="review-week-range" class="review-week-title">Semana</h2>
+            </div>
+            <span id="review-saved-badge" class="badge badge-muted hidden">Salva</span>
+          </div>
+          <div class="review-context-pills">
+            <span class="context-pill" id="review-habits-pill">0/42 hábitos</span>
+            <span class="context-pill" id="review-reserve-pill">Reserva: € 8.000</span>
+          </div>
+        </div>
+
+        <!-- Sunday Ritual Mini-Checklist -->
+        <div class="card ritual-card">
+          <p class="eyebrow">Ritual rápido de domingo</p>
+          <div id="ritual-list" class="ritual-list"></div>
+        </div>
+
+        <!-- Weekly Review Form -->
+        <form id="review-form" class="card review-form" novalidate>
+          <div class="field-group">
+            <label for="rev-stuck" class="field-label">1. Onde travei essa semana?</label>
+            <textarea id="rev-stuck" rows="2" placeholder="Ex.: Procrastinei gravar na quarta por falta de roteiro pronto..."></textarea>
+          </div>
+
+          <div class="field-group">
+            <label for="rev-content" class="field-label">2. Qual conteúdo deu mais resultado?</label>
+            <textarea id="rev-content" rows="2" placeholder="Ex.: Reels sobre custo de vida em Portugal — mais salvamentos..."></textarea>
+          </div>
+
+          <div class="field-group">
+            <label for="rev-ads" class="field-label">3. O que aprendi/testei em Tráfego Pago (métrica, criativo ou ajuste)?</label>
+            <textarea id="rev-ads" rows="2" placeholder="Ex.: Testei 2 ganchos; CTR subiu para 2,1% e pausei o pior..."></textarea>
+          </div>
+
+          <div class="field-group">
+            <label for="rev-faith" class="field-label">4. Como foi minha conexão com Deus e paz esta semana?</label>
+            <textarea id="rev-faith" rows="2" placeholder="Ex.: Fiz meus devocionais pela manhã e me senti mais em paz nas decisões..."></textarea>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="rev-income">5. Resumo financeiro da semana (€)</label>
+            </div>
+            <div class="euro-grid">
+              <div class="field-group-tight">
+                <label for="rev-income" class="field-sublabel">Quanto entrou</label>
+                <div class="input-with-prefix">
+                  <span class="input-prefix" aria-hidden="true">+€</span>
+                  <input id="rev-income" type="text" inputmode="decimal" placeholder="0,00" aria-label="Quanto entrou na semana em Euro">
+                </div>
+              </div>
+              <div class="field-group-tight">
+                <label for="rev-expense" class="field-sublabel">Quanto saiu</label>
+                <div class="input-with-prefix">
+                  <span class="input-prefix input-prefix-neg" aria-hidden="true">−€</span>
+                  <input id="rev-expense" type="text" inputmode="decimal" placeholder="0,00" aria-label="Quanto saiu na semana em Euro">
+                </div>
+              </div>
+            </div>
+            <div id="rev-balance-display" class="balance-preview is-neutral">
+              <span>Saldo da semana:</span>
+              <strong id="rev-balance-value">€ 0,00</strong>
+            </div>
+            <div class="field-group-tight mt-8">
+              <label for="rev-reserve" class="field-sublabel">Saldo atual da reserva (€)</label>
+              <div class="input-with-prefix">
+                <span class="input-prefix" aria-hidden="true">€</span>
+                <input id="rev-reserve" type="text" inputmode="decimal" placeholder="Ex.: 8.500,00" aria-label="Saldo atual da reserva em Euro">
+              </div>
+              <span class="field-caption">Atualiza também sua meta de Reserva (€ 20k) na aba Metas 2027.</span>
+            </div>
+            <input id="rev-finance-note" type="text" class="mt-8" placeholder="Observação curta sobre a semana (opcional)">
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="btn-save-review" class="btn-primary-full">Salvar revisão da semana</button>
+            <button type="button" id="btn-cancel-edit-review" class="btn-ghost-full hidden">Cancelar edição</button>
+          </div>
+        </form>
+
+        <!-- Review History -->
+        <div class="section-header">
+          <h2 class="section-title">Histórico de revisões</h2>
+          <span id="review-history-count" class="section-hint">0 salvas</span>
+        </div>
+        <div id="reviews-history" class="card-list"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" role="tablist" aria-label="Navegação principal">
+      <button type="button" id="tab-btn-hoje" class="nav-tab is-active" role="tab" aria-selected="true" aria-controls="panel-hoje" data-tab="hoje">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        <span>Hoje</span>
+      </button>
+
+      <button type="button" id="tab-btn-metas" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-metas" data-tab="metas">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <circle cx="12" cy="12" r="6"/>
+          <circle cx="12" cy="12" r="2"/>
+        </svg>
+        <span>Metas 2027</span>
+      </button>
+
+      <button type="button" id="tab-btn-revisao" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-revisao" data-tab="revisao">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>Revisão</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: EDITAR SONHO (VISION BOARD) -->
+  <div id="modal-dream" class="modal-overlay" hidden aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modal-dream-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h3 id="modal-dream-title" class="sheet-title">Editar sonho</h3>
+        <button type="button" class="sheet-close" data-close-modal="modal-dream" aria-label="Fechar">✕</button>
+      </div>
+      <form id="form-dream" class="sheet-body" novalidate>
+        <input type="hidden" id="dream-edit-id" value="">
+
+        <div id="dream-preview" class="dream-preview dream-grad-1" aria-label="Prévia do card">
+          <div class="dream-scrim" aria-hidden="true"></div>
+          <div class="dream-card-content">
+            <span id="dream-preview-title" class="dream-title">Título do sonho</span>
+            <span id="dream-preview-phrase" class="dream-phrase">Frase inspiradora</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="dream-title-input" class="field-label">Título curto</label>
+          <input id="dream-title-input" type="text" maxlength="40" placeholder="Ex.: Estabilização em Portugal" required>
+        </div>
+
+        <div class="field-group">
+          <label for="dream-phrase-input" class="field-label">Frase curta</label>
+          <input id="dream-phrase-input" type="text" maxlength="80" placeholder="Ex.: Lar seguro + escola do meu filho">
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Imagem de fundo (opcional)</span>
+          <label class="btn-secondary-full file-btn" for="dream-image-file">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <span>Escolher foto do aparelho</span>
+          </label>
+          <input type="file" id="dream-image-file" accept="image/*" hidden>
+          <input id="dream-image-url" type="text" placeholder="Ou cole o link (URL) da imagem..." aria-label="URL da imagem do sonho">
+          <button type="button" id="btn-clear-dream-image" class="text-btn dream-clear-btn hidden">Remover foto (usar gradiente)</button>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Cor / gradiente</span>
+          <div id="dream-theme-picker" class="theme-swatches" role="group" aria-label="Escolher gradiente do card">
+            <button type="button" class="theme-swatch dream-grad-1 is-active" data-dream-theme="grad-1" aria-label="Gradiente sálvia"></button>
+            <button type="button" class="theme-swatch dream-grad-2" data-dream-theme="grad-2" aria-label="Gradiente terracota"></button>
+            <button type="button" class="theme-swatch dream-grad-3" data-dream-theme="grad-3" aria-label="Gradiente azul suave"></button>
+            <button type="button" class="theme-swatch dream-grad-4" data-dream-theme="grad-4" aria-label="Gradiente dourado"></button>
+            <button type="button" class="theme-swatch dream-grad-5" data-dream-theme="grad-5" aria-label="Gradiente mar e brisa"></button>
+            <button type="button" class="theme-swatch dream-grad-6" data-dream-theme="grad-6" aria-label="Gradiente lavanda e luz"></button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary-full">Salvar sonho</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: IDEIA RÁPIDA -->
+  <div id="modal-idea" class="modal-overlay" hidden aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modal-idea-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h3 id="modal-idea-title" class="sheet-title">Nova ideia rápida</h3>
+        <button type="button" class="sheet-close" data-close-modal="modal-idea" aria-label="Fechar">✕</button>
+      </div>
+      <form id="form-idea" class="sheet-body" novalidate>
+        <div class="field-group">
+          <span class="field-label">Tipo</span>
+          <div class="segmented-control" role="group" aria-label="Tipo de ideia">
+            <button type="button" class="seg-btn is-active" data-idea-type="reels">Take / Reels</button>
+            <button type="button" class="seg-btn" data-idea-type="criativo">Criativo de Anúncio</button>
+          </div>
+          <input type="hidden" id="idea-type" value="reels">
+        </div>
+        <div class="field-group">
+          <label for="idea-text" class="field-label">Ideia, gancho ou ângulo</label>
+          <textarea id="idea-text" rows="3" placeholder="Ex.: Gancho de 3s mostrando quanto custa fazer compras da semana em Portugal..." required></textarea>
+        </div>
+        <button type="submit" class="btn-primary-full">Salvar ideia</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CRIAR / EDITAR META -->
+  <div id="modal-goal" class="modal-overlay" hidden aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modal-goal-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h3 id="modal-goal-title" class="sheet-title">Nova meta</h3>
+        <button type="button" class="sheet-close" data-close-modal="modal-goal" aria-label="Fechar">✕</button>
+      </div>
+      <form id="form-goal" class="sheet-body" novalidate>
+        <input type="hidden" id="goal-edit-id" value="">
+
+        <div class="field-group">
+          <label for="goal-title-input" class="field-label">Título da meta</label>
+          <input id="goal-title-input" type="text" placeholder="Ex.: Lançar produto próprio" required>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="field-group">
+            <label for="goal-priority-input" class="field-label">Prioridade</label>
+            <select id="goal-priority-input">
+              <option value="alta">P1 — Alta</option>
+              <option value="media">P2 — Média</option>
+              <option value="baixa">P3 — Baixa</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="goal-progress-input" class="field-label">Progresso (%)</label>
+            <input id="goal-progress-input" type="number" min="0" max="100" step="1" value="0">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Trimestres</span>
+          <div class="quarter-toggles" id="goal-quarters-toggles">
+            <button type="button" class="q-toggle is-active" data-q="T1">T1</button>
+            <button type="button" class="q-toggle" data-q="T2">T2</button>
+            <button type="button" class="q-toggle" data-q="T3">T3</button>
+            <button type="button" class="q-toggle" data-q="T4">T4</button>
+          </div>
+        </div>
+
+        <div class="metric-fieldset">
+          <span class="field-label">Métrica opcional (ex.: seguidores, €, kg, países)</span>
+          <div class="two-col-grid">
+            <div class="field-group">
+              <label for="goal-metric-current" class="field-sublabel">Valor atual</label>
+              <input id="goal-metric-current" type="text" inputmode="decimal" placeholder="Ex.: 3180">
+            </div>
+            <div class="field-group">
+              <label for="goal-metric-target" class="field-sublabel">Alvo</label>
+              <input id="goal-metric-target" type="text" inputmode="decimal" placeholder="Ex.: 20000">
+            </div>
+          </div>
+          <div class="two-col-grid">
+            <div class="field-group">
+              <label for="goal-metric-unit" class="field-sublabel">Unidade</label>
+              <input id="goal-metric-unit" type="text" placeholder="Ex.: €, kg, seguidores">
+            </div>
+            <div class="field-group">
+              <label for="goal-metric-note" class="field-sublabel">Legenda curta</label>
+              <input id="goal-metric-note" type="text" placeholder="Ex.: +1.400/mês">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary-full">Salvar meta</button>
+          <button type="button" id="btn-delete-goal" class="btn-danger-ghost hidden">Excluir esta meta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BACKUP & CONFIGURAÇÕES -->
+  <div id="modal-backup" class="modal-overlay" hidden aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modal-backup-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h3 id="modal-backup-title" class="sheet-title">Backup e dados</h3>
+        <button type="button" class="sheet-close" data-close-modal="modal-backup" aria-label="Fechar">✕</button>
+      </div>
+      <div class="sheet-body">
+        <p class="helper-text">
+          Todos os seus dados ficam salvos apenas neste aparelho (<code>localStorage</code>). Exporte um backup em JSON regularmente.
+        </p>
+
+        <div id="storage-summary" class="storage-summary"></div>
+
+        <button type="button" id="btn-export-json" class="btn-primary-full">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Exportar backup (.json)</span>
+        </button>
+
+        <label class="btn-secondary-full file-btn" for="input-import-json">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Importar backup (.json)</span>
+        </label>
+        <input type="file" id="input-import-json" accept="application/json,.json" hidden>
+
+        <div class="divider"></div>
+
+        <div class="setting-row">
+          <div>
+            <span class="setting-title">Tema visual</span>
+            <span class="setting-sub">Tema claro aconchegante ativo</span>
+          </div>
+          <button type="button" id="btn-toggle-theme" class="icon-pill-btn">Mudar para escuro</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <button type="button" id="btn-reset-data" class="btn-danger-ghost">Restaurar dados iniciais</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

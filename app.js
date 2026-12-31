@@ -1,0 +1,2201 @@
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'meu2027_state_v1';
+  const WEEKLY_GOAL_COUNT = 30;
+  const WEEKLY_TOTAL_SLOTS = 42;
+  const VISION_AUTOPLAY_MS = 1800;
+
+  const DEFAULT_DREAM_IMAGES = {
+    dream_portugal: './imagens/portugal.jpg',
+    dream_instagram: './imagens/instagram.jpg',
+    dream_trafego: './imagens/trafego.jpg',
+    dream_corpo: './imagens/corpo.jpg',
+    dream_reserva_viagens: './imagens/viagens.jpg',
+    dream_deus: './imagens/fe.jpg'
+  };
+
+  const HABITS = [
+    {
+      id: 'corpo',
+      emoji: '👟',
+      title: 'Corpo',
+      desc: 'Treino ou caminhada'
+    },
+    {
+      id: 'audiencia',
+      emoji: '📱',
+      title: 'Audiência',
+      desc: 'Take ou post pro Instagram'
+    },
+    {
+      id: 'trafego',
+      emoji: '🎯',
+      title: 'Tráfego Pago',
+      desc: 'Estudo ou análise prática'
+    },
+    {
+      id: 'caixa',
+      emoji: '💰',
+      title: 'Caixa',
+      desc: 'Zero gasto supérfluo'
+    },
+    {
+      id: 'portugal',
+      emoji: '🇵🇹',
+      title: 'Portugal / Trabalho',
+      desc: 'Pendência ou entrega'
+    },
+    {
+      id: 'fe',
+      emoji: '🙏',
+      title: 'Fé / Devocional',
+      desc: 'Oração, leitura e paz'
+    }
+  ];
+
+  const RITUAL_ITEMS = [
+    { id: 'habitos', label: 'Revisei meus checkboxes da semana (meta 30/42)' },
+    { id: 'financeiro', label: 'Atualizei meu resumo financeiro e saldo da reserva em €' },
+    { id: 'foco', label: 'Defini 1 foco claro para começar a segunda-feira em paz' }
+  ];
+
+  const PRIORITY_ORDER = { alta: 1, media: 2, baixa: 3 };
+  const PRIORITY_LABELS = {
+    alta: 'P1 · Alta',
+    media: 'P2 · Média',
+    baixa: 'P3 · Baixa'
+  };
+  const PRIORITY_CLASSES = {
+    alta: 'badge-high',
+    media: 'badge-med',
+    baixa: 'badge-low'
+  };
+
+  const QUARTER_ORDER = { T1: 1, T2: 2, T3: 3, T4: 4 };
+  const DAY_SHORT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+  const MONTH_SHORT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  const CHECK_ICON_SM = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  const TRASH_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+  const EDIT_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+  const CHEVRON_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+
+  // ---------------------------------------------------------------------------
+  // Utilities (Local Dates, Mon–Sun Weeks, Euro Parsing/Formatting, Safety)
+  // ---------------------------------------------------------------------------
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function toDateKey(date) {
+    const d = date instanceof Date ? date : new Date(date);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  function parseDateKey(dateKey) {
+    const parts = String(dateKey || '').split('-').map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+
+  function addDays(dateKey, delta) {
+    const d = parseDateKey(dateKey);
+    d.setDate(d.getDate() + delta);
+    return toDateKey(d);
+  }
+
+  // Monday = start of week; Sunday (getDay() === 0) maps back 6 days to Monday.
+  function getWeekStartKey(dateKey) {
+    const d = parseDateKey(dateKey);
+    const day = d.getDay();
+    const diff = day === 0 ? -6 : 1 - day;
+    d.setDate(d.getDate() + diff);
+    return toDateKey(d);
+  }
+
+  function getWeekDates(dateKey) {
+    const startKey = getWeekStartKey(dateKey);
+    const days = [];
+    for (let i = 0; i < 7; i += 1) {
+      days.push(addDays(startKey, i));
+    }
+    return days;
+  }
+
+  function formatDayMonth(dateKey) {
+    const d = parseDateKey(dateKey);
+    return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1);
+  }
+
+  function formatWeekRange(weekStartKey) {
+    const endKey = addDays(weekStartKey, 6);
+    return formatDayMonth(weekStartKey) + ' a ' + formatDayMonth(endKey);
+  }
+
+  function formatReadableDate(dateKey) {
+    const d = parseDateKey(dateKey);
+    const weekday = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'][d.getDay()];
+    return weekday + ', ' + d.getDate() + ' de ' + MONTH_SHORT[d.getMonth()];
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function parseEuroInput(raw) {
+    if (typeof raw === 'number') {
+      return Number.isFinite(raw) ? raw : NaN;
+    }
+    let s = String(raw || '').trim();
+    if (!s) return NaN;
+    s = s.replace(/[€\s]/g, '').replace(/[−–]/g, '-');
+    if (s.includes(',') && s.includes('.')) {
+      if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+        s = s.replace(/\./g, '').replace(',', '.');
+      } else {
+        s = s.replace(/,/g, '');
+      }
+    } else if (s.includes(',')) {
+      s = s.replace(',', '.');
+    } else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) {
+      s = s.replace(/\./g, '');
+    }
+    const n = Number(s);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function formatEuro(amount, withSign) {
+    const num = Number.isFinite(amount) ? amount : 0;
+    const abs = Math.abs(num);
+    const formatted = abs.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+    if (num < 0) return '−€ ' + formatted;
+    if (withSign && num > 0) return '+€ ' + formatted;
+    return '€ ' + formatted;
+  }
+
+  function formatPlainNumber(n) {
+    if (n === null || n === undefined || !Number.isFinite(Number(n))) return '—';
+    return Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+  }
+
+  function genId(prefix) {
+    return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  }
+
+  function clamp(num, min, max) {
+    return Math.min(max, Math.max(min, num));
+  }
+
+  function sortQuarters(quarters) {
+    const unique = Array.from(new Set(Array.isArray(quarters) ? quarters : [])).filter((q) => QUARTER_ORDER[q]);
+    return unique.sort((a, b) => QUARTER_ORDER[a] - QUARTER_ORDER[b]);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Default State (7 Pre-populated Goals)
+  // ---------------------------------------------------------------------------
+  function createDefaultFaithGoal() {
+    return {
+      id: 'goal_fe',
+      title: 'Mais perto de Deus',
+      priority: 'alta',
+      quarters: ['T1', 'T2', 'T3', 'T4'],
+      progress: 0,
+      metric: null,
+      substeps: [
+        { id: 'sp_fe_1', quarter: 'T1', text: 'Criar o hábito do devocional diário', done: false },
+        { id: 'sp_fe_2', quarter: 'T1', text: 'Reservar um momento diário de oração e gratidão', done: false },
+        { id: 'sp_fe_3', quarter: 'T2', text: 'Manter leitura bíblica semanal constante', done: false },
+        { id: 'sp_fe_4', quarter: 'T3', text: 'Anotar aprendizados, respostas de oração e paz na rotina', done: false },
+        { id: 'sp_fe_5', quarter: 'T4', text: 'Sustentar uma caminhada leve e constante com Deus o ano todo', done: false }
+      ]
+    };
+  }
+
+  function createDefaultGoals() {
+    return [
+      createDefaultFaithGoal(),
+      {
+        id: 'goal_portugal',
+        title: 'Estabilização legal em Portugal + escola do meu filho',
+        priority: 'alta',
+        quarters: ['T1', 'T2'],
+        progress: 0,
+        metric: null,
+        substeps: [
+          { id: 'sp_pt_1', quarter: 'T1', text: 'Reunir e organizar toda a documentação necessária', done: false },
+          { id: 'sp_pt_2', quarter: 'T1', text: 'Acompanhar e avançar processo de regularização legal', done: false },
+          { id: 'sp_pt_3', quarter: 'T1', text: 'Mapear e visitar opções de escola para meu filho', done: false },
+          { id: 'sp_pt_4', quarter: 'T2', text: 'Concluir matrícula e adaptação escolar', done: false },
+          { id: 'sp_pt_5', quarter: 'T2', text: 'Estabilizar rotina legal, moradia e documentos em Portugal', done: false }
+        ]
+      },
+      {
+        id: 'goal_instagram',
+        title: 'Instagram: 3.180 → 20.000 seguidores',
+        priority: 'alta',
+        quarters: ['T1', 'T2', 'T3', 'T4'],
+        progress: 16,
+        metric: {
+          current: 3180,
+          target: 20000,
+          unit: 'seguidores',
+          note: 'Meta mensal: +1.400'
+        },
+        substeps: [
+          { id: 'sp_ig_1', quarter: 'T1', text: 'Marco T1: chegar a 7.400 seguidores (+1.400/mês)', done: false },
+          { id: 'sp_ig_2', quarter: 'T2', text: 'Marco T2: chegar a 11.600 seguidores', done: false },
+          { id: 'sp_ig_3', quarter: 'T3', text: 'Marco T3: chegar a 15.800 seguidores', done: false },
+          { id: 'sp_ig_4', quarter: 'T4', text: 'Marco T4: bater 20.000 seguidores', done: false }
+        ]
+      },
+      {
+        id: 'goal_trafego',
+        title: 'Dominar Tráfego Pago (nível avançado)',
+        priority: 'alta',
+        quarters: ['T1', 'T2', 'T3', 'T4'],
+        progress: 0,
+        metric: null,
+        substeps: [
+          { id: 'sp_tr_1', quarter: 'T1', text: 'T1: Fundamentos + Meta Ads', done: false },
+          { id: 'sp_tr_2', quarter: 'T2', text: 'T2: Testes de criativos e métricas', done: false },
+          { id: 'sp_tr_3', quarter: 'T3', text: 'T3: Otimização e escala com baixo orçamento', done: false },
+          { id: 'sp_tr_4', quarter: 'T4', text: 'T4: Resultado consistente / ROI ou clientes próprios', done: false }
+        ]
+      },
+      {
+        id: 'goal_receita',
+        title: 'Sair do atendimento de leads',
+        priority: 'alta',
+        quarters: ['T1', 'T2', 'T3', 'T4'],
+        progress: 0,
+        metric: {
+          current: 0,
+          target: 2500,
+          unit: '€/mês',
+          note: 'Receita independente (edite sua meta em €/mês)'
+        },
+        substeps: [
+          { id: 'sp_rc_1', quarter: 'T1', text: 'Definir oferta/serviço independente e meta exata em €/mês', done: false },
+          { id: 'sp_rc_2', quarter: 'T2', text: 'Validar primeiras vendas / clientes próprios recorrentes', done: false },
+          { id: 'sp_rc_3', quarter: 'T3', text: 'Atingir receita estável e reduzir carga no atendimento de leads', done: false },
+          { id: 'sp_rc_4', quarter: 'T4', text: 'Concluir transição com receita independente em €/mês', done: false }
+        ]
+      },
+      {
+        id: 'goal_reserva',
+        title: 'Reserva financeira: € 8.000 → € 20.000',
+        priority: 'alta',
+        quarters: ['T1', 'T2', 'T3', 'T4'],
+        progress: 40,
+        metric: {
+          current: 8000,
+          target: 20000,
+          unit: '€',
+          prefix: true,
+          note: 'Meta: +€ 1.000/mês em média'
+        },
+        substeps: [
+          { id: 'sp_rs_1', quarter: 'T1', text: 'Marco T1: reserva em € 11.000', done: false },
+          { id: 'sp_rs_2', quarter: 'T2', text: 'Marco T2: reserva em € 14.000', done: false },
+          { id: 'sp_rs_3', quarter: 'T3', text: 'Marco T3: reserva em € 17.000', done: false },
+          { id: 'sp_rs_4', quarter: 'T4', text: 'Marco T4: reserva em € 20.000', done: false }
+        ]
+      },
+      {
+        id: 'goal_corpo',
+        title: 'Corpo: 4 treinos/semana e meta de peso (65 kg)',
+        priority: 'media',
+        quarters: ['T1', 'T2', 'T3', 'T4'],
+        progress: 0,
+        metric: {
+          current: null,
+          target: 65,
+          unit: 'kg',
+          mode: 'weight',
+          note: 'Meta: 65 kg · 4 treinos/semana'
+        },
+        substeps: [
+          { id: 'sp_cp_1', quarter: 'T1', text: 'Consolidar consistência de 4 treinos/semana', done: false },
+          { id: 'sp_cp_2', quarter: 'T2', text: 'Acompanhar evolução mensal de peso e medidas', done: false },
+          { id: 'sp_cp_3', quarter: 'T3', text: 'Ajustar rotina alimentar e intensidade dos treinos', done: false },
+          { id: 'sp_cp_4', quarter: 'T4', text: 'Consolidar meta de 65 kg com sustentabilidade', done: false }
+        ]
+      },
+      {
+        id: 'goal_viagens',
+        title: 'Viajar para 5 países',
+        priority: 'baixa',
+        quarters: ['T1', 'T2', 'T3', 'T4'],
+        progress: 0,
+        metric: {
+          current: 0,
+          target: 5,
+          unit: 'países',
+          note: 'Marque cada destino concluído'
+        },
+        substeps: [
+          { id: 'sp_vg_1', quarter: 'T1', text: 'País 1', done: false },
+          { id: 'sp_vg_2', quarter: 'T2', text: 'País 2', done: false },
+          { id: 'sp_vg_3', quarter: 'T3', text: 'País 3', done: false },
+          { id: 'sp_vg_4', quarter: 'T3', text: 'País 4', done: false },
+          { id: 'sp_vg_5', quarter: 'T4', text: 'País 5', done: false }
+        ]
+      }
+    ];
+  }
+
+  function isSafeImageSrc(src) {
+    const s = String(src || '').trim();
+    if (!s || s === 'none') return false;
+    return /^(data:image\/(png|jpe?g|webp|gif);base64,|https?:\/\/|\.\/)/i.test(s);
+  }
+
+  function resolveDreamImage(dream) {
+    if (!dream) return '';
+    if (dream.image === 'none') return '';
+    if (isSafeImageSrc(dream.image)) return dream.image.trim();
+    return DEFAULT_DREAM_IMAGES[dream.id] || '';
+  }
+
+  function compressImageToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Falha ao ler imagem.'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Formato de imagem inválido.'));
+        img.onload = () => {
+          const maxWidth = 720;
+          const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+          const width = Math.max(1, Math.round(img.width * scale));
+          const height = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function createDefaultDreams() {
+    return [
+      {
+        id: 'dream_portugal',
+        title: 'Estabilização em Portugal 🇵🇹',
+        phrase: 'Lar seguro + escola do meu filho',
+        theme: 'grad-1',
+        image: ''
+      },
+      {
+        id: 'dream_instagram',
+        title: '20k no Instagram 🚀',
+        phrase: 'Audiência forte + parcerias',
+        theme: 'grad-2',
+        image: ''
+      },
+      {
+        id: 'dream_trafego',
+        title: 'Dominar Tráfego Pago 📈',
+        phrase: 'Nível avançado e liberdade',
+        theme: 'grad-3',
+        image: ''
+      },
+      {
+        id: 'dream_corpo',
+        title: 'Corpo & 65kg 👟',
+        phrase: 'Treino constante e energia',
+        theme: 'grad-4',
+        image: ''
+      },
+      {
+        id: 'dream_reserva_viagens',
+        title: 'Reserva € 20k & 5 Países 🌍',
+        phrase: 'Liberdade para viajar',
+        theme: 'grad-5',
+        image: ''
+      },
+      {
+        id: 'dream_deus',
+        title: 'Mais perto de Deus 🙏',
+        phrase: 'Devocionais, orações e paz diária',
+        theme: 'grad-6',
+        image: ''
+      }
+    ];
+  }
+
+  function createDefaultState() {
+    return {
+      version: 2,
+      settings: {
+        theme: 'light',
+        themeVersion: 2
+      },
+      migrations: {
+        faithV1: true,
+        dreamEmojisV1: true
+      },
+      dreams: createDefaultDreams(),
+      dailyLogs: {},
+      expenses: [],
+      ideas: [],
+      goals: createDefaultGoals(),
+      reviews: [],
+      ritualLogs: {}
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultState();
+      const parsed = JSON.parse(raw);
+      return normalizeState(parsed);
+    } catch (err) {
+      return createDefaultState();
+    }
+  }
+
+  function normalizeState(data) {
+    const base = createDefaultState();
+    if (!data || typeof data !== 'object') return base;
+
+    const hasNewThemeVersion = Boolean(data.settings && data.settings.themeVersion === 2);
+    const resolvedTheme = hasNewThemeVersion
+      ? (data.settings.theme === 'dark' ? 'dark' : 'light')
+      : 'light';
+
+    let goals = Array.isArray(data.goals) && data.goals.length ? data.goals.slice() : base.goals;
+    let dreams = Array.isArray(data.dreams) && data.dreams.length ? data.dreams.slice() : base.dreams;
+
+    const alreadyMigratedFaith = Boolean(data.migrations && data.migrations.faithV1);
+    if (!alreadyMigratedFaith) {
+      if (!goals.some((g) => g.id === 'goal_fe')) {
+        goals.unshift(createDefaultFaithGoal());
+      }
+      if (!dreams.some((d) => d.id === 'dream_deus')) {
+        const hasAnyCustomImage = dreams.some((d) => d.image);
+        if (!hasAnyCustomImage && dreams.length === 5 && dreams.some((d) => d.id === 'dream_corpo_reserva')) {
+          dreams = createDefaultDreams();
+        } else {
+          dreams.push(createDefaultDreams()[5]);
+        }
+      }
+    }
+
+    const alreadyMigratedEmojis = Boolean(data.migrations && data.migrations.dreamEmojisV1);
+    if (!alreadyMigratedEmojis) {
+      const defaultsById = {};
+      createDefaultDreams().forEach((d) => {
+        defaultsById[d.id] = d;
+      });
+      dreams = dreams.map((d) => {
+        const def = defaultsById[d.id];
+        if (!def) return d;
+        const plainDefTitle = def.title.replace(/\s*[\u{1F1E6}-\u{1F1FF}\u{1F300}-\u{1FAFF}\u2600-\u27BF]+$/gu, '').trim();
+        if (d.title === plainDefTitle) {
+          return { ...d, title: def.title };
+        }
+        return d;
+      });
+    }
+
+    return {
+      version: 2,
+      settings: {
+        theme: resolvedTheme,
+        themeVersion: 2
+      },
+      migrations: {
+        faithV1: true,
+        dreamEmojisV1: true
+      },
+      dreams,
+      dailyLogs: data.dailyLogs && typeof data.dailyLogs === 'object' ? data.dailyLogs : {},
+      expenses: Array.isArray(data.expenses) ? data.expenses : [],
+      ideas: Array.isArray(data.ideas) ? data.ideas : [],
+      goals,
+      reviews: Array.isArray(data.reviews) ? data.reviews : [],
+      ritualLogs: data.ritualLogs && typeof data.ritualLogs === 'object' ? data.ritualLogs : {}
+    };
+  }
+
+  function isValidBackup(data) {
+    if (!data || typeof data !== 'object') return false;
+    const hasCore =
+      Array.isArray(data.goals) &&
+      data.dailyLogs && typeof data.dailyLogs === 'object' &&
+      Array.isArray(data.ideas) &&
+      Array.isArray(data.reviews);
+    return Boolean(hasCore);
+  }
+
+  let state = loadState();
+  let ui = {
+    activeTab: 'hoje',
+    selectedDate: toDateKey(new Date()),
+    ideaFilter: 'todas',
+    quarterFilter: 'todos',
+    expandedGoals: new Set(),
+    editingMetricGoalId: null,
+    editingReviewWeekKey: null,
+    editingDreamImage: '',
+    editingDreamTheme: 'grad-1',
+    visionIndex: 0,
+    visionTimer: null,
+    visionResumeTimer: null,
+    visionScrollTimer: null,
+    visionPaused: false,
+    resetArmed: false,
+    resetTimer: null
+  };
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {
+      showToast('Não foi possível salvar no navegador.');
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Toast & Theme
+  // ---------------------------------------------------------------------------
+  let toastTimeout = null;
+  function showToast(message) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add('is-visible');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+      el.classList.remove('is-visible');
+    }, 2400);
+  }
+
+  function applyTheme() {
+    const theme = state.settings.theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'dark' ? '#141218' : '#FFFBF5');
+    }
+    const toggleBtn = document.getElementById('btn-toggle-theme');
+    if (toggleBtn) {
+      toggleBtn.textContent = theme === 'dark' ? 'Mudar para claro' : 'Mudar para escuro';
+    }
+    const sub = toggleBtn ? toggleBtn.parentElement.querySelector('.setting-sub') : null;
+    if (sub) {
+      sub.textContent = theme === 'dark' ? 'Modo escuro suave ativo' : 'Tema claro aconchegante ativo';
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Daily Logs & Metrics Helpers
+  // ---------------------------------------------------------------------------
+  function getDayLog(dateKey) {
+    const log = state.dailyLogs[dateKey];
+    return log && typeof log === 'object' ? log : {};
+  }
+
+  function countDayChecks(dateKey) {
+    const log = getDayLog(dateKey);
+    return HABITS.reduce((sum, h) => sum + (log[h.id] ? 1 : 0), 0);
+  }
+
+  function countWeekChecks(dateKey) {
+    return getWeekDates(dateKey).reduce((sum, key) => sum + countDayChecks(key), 0);
+  }
+
+  function countWeekWorkouts(dateKey) {
+    return getWeekDates(dateKey).reduce((sum, key) => sum + (getDayLog(key).corpo ? 1 : 0), 0);
+  }
+
+  function countWeekFaith(dateKey) {
+    return getWeekDates(dateKey).reduce((sum, key) => sum + (getDayLog(key).fe ? 1 : 0), 0);
+  }
+
+  function getPositiveGreeting() {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 12) return 'Bom dia! Um passo de cada vez ✨';
+    if (hour >= 12 && hour < 18) return 'Boa tarde! Um passo de cada vez ✨';
+    return 'Boa noite! Um passo de cada vez ✨';
+  }
+
+  function getCurrentReserve() {
+    const reserveGoal = state.goals.find((g) => g.id === 'goal_reserva');
+    if (reserveGoal && reserveGoal.metric && Number.isFinite(Number(reserveGoal.metric.current))) {
+      return Number(reserveGoal.metric.current);
+    }
+    const latestWithReserve = state.reviews
+      .filter((r) => r.reserve !== null && r.reserve !== undefined && Number.isFinite(Number(r.reserve)))
+      .slice()
+      .sort((a, b) => String(b.weekStartKey).localeCompare(String(a.weekStartKey)))[0];
+    return latestWithReserve ? Number(latestWithReserve.reserve) : null;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Render: Header & Navigation
+  // ---------------------------------------------------------------------------
+  function renderHeader() {
+    const subtitle = document.getElementById('header-subtitle');
+    const todayKey = toDateKey(new Date());
+    if (ui.activeTab === 'hoje') {
+      subtitle.textContent = getPositiveGreeting();
+    } else if (ui.activeTab === 'metas') {
+      subtitle.textContent = 'Mapa de sonhos e metas por trimestre';
+    } else {
+      const activeWeek = ui.editingReviewWeekKey || getWeekStartKey(todayKey);
+      subtitle.textContent = 'Semana de ' + formatWeekRange(activeWeek);
+    }
+  }
+
+  function switchTab(tabName) {
+    ui.activeTab = tabName;
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      const isActive = btn.dataset.tab === tabName;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+    document.querySelectorAll('.tab-panel').forEach((panel) => {
+      const isTarget = panel.id === 'panel-' + tabName;
+      panel.classList.toggle('is-active', isTarget);
+      panel.hidden = !isTarget;
+    });
+    renderHeader();
+    if (tabName === 'hoje') {
+      renderHoje();
+      startVisionAutoplay();
+    } else {
+      stopVisionAutoplay();
+      if (tabName === 'metas') renderMetas();
+      if (tabName === 'revisao') renderRevisao();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Render: Tab 1 — Hoje + Carrossel 3D da Capa de Sonhos
+  // ---------------------------------------------------------------------------
+  function isAnyModalOpen() {
+    return Array.from(document.querySelectorAll('.modal-overlay')).some(
+      (m) => !m.hidden && m.classList.contains('is-open')
+    );
+  }
+
+  function updateVisionDotsState() {
+    const dotsWrap = document.getElementById('vision-dots');
+    if (!dotsWrap) return;
+    const isPausedNow = ui.visionPaused || ui.activeTab !== 'hoje' || document.hidden || isAnyModalOpen();
+    dotsWrap.classList.toggle('is-paused', isPausedNow);
+
+    dotsWrap.querySelectorAll('.vision-dot').forEach((dot, idx) => {
+      const active = idx === ui.visionIndex;
+      dot.classList.toggle('is-active', active);
+      dot.setAttribute('aria-selected', active ? 'true' : 'false');
+      if (active) {
+        const oldFill = dot.querySelector('.vision-dot-fill');
+        if (oldFill) oldFill.remove();
+        const fill = document.createElement('span');
+        fill.className = 'vision-dot-fill';
+        fill.setAttribute('aria-hidden', 'true');
+        dot.appendChild(fill);
+      }
+    });
+  }
+
+  function applyVision3DPositions() {
+    const board = document.getElementById('vision-board');
+    if (!board) return;
+    const cards = Array.from(board.querySelectorAll('.dream-card'));
+    const n = cards.length;
+    if (!n) return;
+
+    const prevIdx = (ui.visionIndex - 1 + n) % n;
+    const nextIdx = (ui.visionIndex + 1) % n;
+
+    cards.forEach((card, idx) => {
+      card.classList.remove('is-active', 'is-prev', 'is-next', 'is-hidden-left', 'is-hidden-right');
+      if (idx === ui.visionIndex) {
+        card.classList.add('is-active');
+        card.setAttribute('aria-current', 'true');
+      } else {
+        card.removeAttribute('aria-current');
+        if (idx === prevIdx) {
+          card.classList.add('is-prev');
+        } else if (idx === nextIdx) {
+          card.classList.add('is-next');
+        } else {
+          const forwardDist = (idx - ui.visionIndex + n) % n;
+          card.classList.add(forwardDist <= n / 2 ? 'is-hidden-right' : 'is-hidden-left');
+        }
+      }
+    });
+  }
+
+  function goToVisionSlide(index) {
+    const dreams = Array.isArray(state.dreams) && state.dreams.length ? state.dreams : createDefaultDreams();
+    if (!dreams.length) return;
+    ui.visionIndex = ((index % dreams.length) + dreams.length) % dreams.length;
+    applyVision3DPositions();
+    updateVisionDotsState();
+  }
+
+  function stopVisionAutoplay() {
+    clearInterval(ui.visionTimer);
+    ui.visionTimer = null;
+    clearTimeout(ui.visionResumeTimer);
+    ui.visionResumeTimer = null;
+    const dotsWrap = document.getElementById('vision-dots');
+    if (dotsWrap) dotsWrap.classList.add('is-paused');
+  }
+
+  function startVisionAutoplay() {
+    stopVisionAutoplay();
+    if (ui.activeTab !== 'hoje' || ui.visionPaused || document.hidden || isAnyModalOpen()) return;
+    updateVisionDotsState();
+    ui.visionTimer = setInterval(() => {
+      if (ui.activeTab !== 'hoje' || ui.visionPaused || document.hidden || isAnyModalOpen()) return;
+      const dreams = Array.isArray(state.dreams) && state.dreams.length ? state.dreams : createDefaultDreams();
+      if (dreams.length <= 1) return;
+      goToVisionSlide(ui.visionIndex + 1);
+    }, VISION_AUTOPLAY_MS);
+  }
+
+  function pauseVisionForInteraction() {
+    ui.visionPaused = true;
+    stopVisionAutoplay();
+  }
+
+  function resumeVisionAfterDelay(delayMs) {
+    clearTimeout(ui.visionResumeTimer);
+    ui.visionResumeTimer = setTimeout(() => {
+      ui.visionPaused = false;
+      startVisionAutoplay();
+    }, delayMs || 3200);
+  }
+
+  function renderVisionBoard() {
+    const board = document.getElementById('vision-board');
+    const dotsEl = document.getElementById('vision-dots');
+    if (!board) return;
+    const dreams = Array.isArray(state.dreams) && state.dreams.length ? state.dreams : createDefaultDreams();
+    if (ui.visionIndex >= dreams.length) ui.visionIndex = 0;
+
+    board.innerHTML = dreams
+      .map((dream, idx) => {
+        const theme = /^grad-[1-6]$/.test(dream.theme) ? dream.theme : 'grad-1';
+        const imgSrc = resolveDreamImage(dream);
+        return `
+          <div class="dream-card dream-${theme}" role="button" tabindex="0" data-dream-idx="${idx}" data-dream-id="${escapeHtml(dream.id)}" aria-label="${escapeHtml(dream.title)}">
+            ${imgSrc ? `<img class="dream-bg-img" src="${escapeHtml(imgSrc)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ''}
+            <span class="dream-scrim" aria-hidden="true"></span>
+            <button type="button" class="dream-edit-chip" data-edit-dream="${escapeHtml(dream.id)}" aria-label="Editar sonho: ${escapeHtml(dream.title)}">${EDIT_ICON}</button>
+            <span class="dream-card-content">
+              <span class="dream-title">${escapeHtml(dream.title || 'Meu sonho')}</span>
+              ${dream.phrase ? `<span class="dream-phrase">${escapeHtml(dream.phrase)}</span>` : ''}
+            </span>
+          </div>
+        `;
+      })
+      .join('');
+
+    if (dotsEl) {
+      dotsEl.innerHTML = dreams
+        .map((dream, idx) => `
+          <button
+            type="button"
+            class="vision-dot${idx === ui.visionIndex ? ' is-active' : ''}"
+            role="tab"
+            aria-selected="${idx === ui.visionIndex ? 'true' : 'false'}"
+            aria-label="Ir para sonho ${idx + 1}: ${escapeHtml(dream.title)}"
+            data-vision-dot="${idx}"
+          ><span class="vision-dot-fill" aria-hidden="true"></span></button>
+        `)
+        .join('');
+    }
+
+    applyVision3DPositions();
+    updateVisionDotsState();
+  }
+
+  function renderHoje() {
+    renderVisionBoard();
+    const todayKey = toDateKey(new Date());
+    const weekDates = getWeekDates(ui.selectedDate);
+
+    // Week Strip
+    const weekStrip = document.getElementById('week-strip');
+    weekStrip.innerHTML = weekDates
+      .map((dateKey, idx) => {
+        const d = parseDateKey(dateKey);
+        const log = getDayLog(dateKey);
+        const isSelected = dateKey === ui.selectedDate;
+        const isToday = dateKey === todayKey;
+        const dots = HABITS.map((h) => `<span class="day-dot${log[h.id] ? ' is-done' : ''}"></span>`).join('');
+        return `
+          <button type="button" class="day-pill${isSelected ? ' is-selected' : ''}${isToday ? ' is-today' : ''}" data-select-date="${dateKey}" aria-label="${formatReadableDate(dateKey)}">
+            <span class="day-pill-name">${DAY_SHORT[idx]}</span>
+            <span class="day-pill-num">${d.getDate()}</span>
+            <span class="day-pill-dots" aria-hidden="true">${dots}</span>
+          </button>
+        `;
+      })
+      .join('');
+
+    const dayLabel = document.getElementById('selected-day-label');
+    const goTodayBtn = document.getElementById('btn-go-today');
+    if (ui.selectedDate === todayKey) {
+      dayLabel.textContent = 'Hoje · ' + formatDayMonth(todayKey);
+      goTodayBtn.classList.add('hidden');
+    } else {
+      dayLabel.textContent = formatReadableDate(ui.selectedDate);
+      goTodayBtn.classList.remove('hidden');
+    }
+
+    // Weekly Progress Card
+    const weekScore = countWeekChecks(ui.selectedDate);
+    const dayScore = countDayChecks(ui.selectedDate);
+    const weekPct = Math.round((weekScore / WEEKLY_TOTAL_SLOTS) * 100);
+
+    document.getElementById('week-score-current').textContent = String(weekScore);
+    document.getElementById('week-score-total').textContent = String(WEEKLY_TOTAL_SLOTS);
+    document.getElementById('day-score-value').textContent = dayScore + '/' + HABITS.length;
+    document.getElementById('day-score-badge').classList.toggle('is-full', dayScore === HABITS.length);
+
+    const barTrack = document.getElementById('week-progress-bar');
+    barTrack.setAttribute('aria-valuemax', String(WEEKLY_TOTAL_SLOTS));
+    barTrack.setAttribute('aria-valuenow', String(weekScore));
+    document.getElementById('week-bar-fill').style.width = clamp(weekPct, 0, 100) + '%';
+    document.getElementById('week-percent-label').textContent = weekPct + '%';
+
+    const statusEl = document.getElementById('week-goal-status');
+    if (weekScore >= WEEKLY_GOAL_COUNT) {
+      statusEl.textContent = 'Meta semanal batida (' + weekScore + '/' + WEEKLY_GOAL_COUNT + ')! 🎉✨ Você está construindo o seu futuro 🚀';
+      statusEl.classList.add('is-goal-hit');
+    } else {
+      const remaining = WEEKLY_GOAL_COUNT - weekScore;
+      statusEl.textContent = 'Faltam ' + remaining + ' para a meta semanal! ✨ Você está construindo o seu futuro 🚀';
+      statusEl.classList.remove('is-goal-hit');
+    }
+
+    // 6 Daily Checkboxes (2-column colorful grid)
+    const dayLog = getDayLog(ui.selectedDate);
+    const habitsList = document.getElementById('habits-list');
+    habitsList.innerHTML = HABITS.map((habit) => {
+      const checked = Boolean(dayLog[habit.id]);
+      return `
+        <button type="button" class="habit-item habit-tone-${habit.id}${checked ? ' is-checked' : ''}" data-habit-id="${habit.id}" aria-pressed="${checked ? 'true' : 'false'}">
+          <span class="check-box" aria-hidden="true">${CHECK_ICON}</span>
+          <span class="habit-content">
+            <span class="habit-title">${escapeHtml(habit.title)} ${habit.emoji}</span>
+            <span class="habit-desc">${escapeHtml(habit.desc)}</span>
+          </span>
+        </button>
+      `;
+    }).join('');
+
+    // Ideas Filter Chips & List
+    document.querySelectorAll('[data-idea-filter]').forEach((chip) => {
+      chip.classList.toggle('is-active', chip.dataset.ideaFilter === ui.ideaFilter);
+    });
+
+    const filteredIdeas = state.ideas
+      .filter((item) => ui.ideaFilter === 'todas' || item.type === ui.ideaFilter)
+      .slice()
+      .sort((a, b) => {
+        if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;
+        return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+      });
+
+    const ideasList = document.getElementById('ideas-list');
+    if (filteredIdeas.length === 0) {
+      ideasList.innerHTML = '<div class="empty-state">Nenhuma ideia salva ainda. Toque em "Ideia rápida".</div>';
+    } else {
+      ideasList.innerHTML = filteredIdeas
+        .map((idea) => {
+          const isReels = idea.type === 'reels';
+          return `
+            <div class="row-card">
+              <button type="button" class="idea-toggle-btn${idea.done ? ' is-done' : ''}" data-toggle-idea="${escapeHtml(idea.id)}" aria-label="Marcar ideia como usada">
+                ${idea.done ? CHECK_ICON_SM : ''}
+              </button>
+              <div class="row-card-main">
+                <p class="row-title${idea.done ? ' is-done' : ''}">${escapeHtml(idea.text)}</p>
+                <div class="row-meta">
+                  <span class="badge ${isReels ? 'badge-blue' : 'badge-amber'}">${isReels ? 'Take / Reels' : 'Criativo'}</span>
+                  <span>${escapeHtml(formatDayMonth(idea.date || toDateKey(new Date())))}</span>
+                </div>
+              </div>
+              <button type="button" class="icon-btn-sm is-danger" data-delete-idea="${escapeHtml(idea.id)}" aria-label="Excluir ideia">
+                ${TRASH_ICON}
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Render: Tab 2 — Metas 2027
+  // ---------------------------------------------------------------------------
+  function formatMetricSummary(metric) {
+    if (!metric) return '';
+    const hasCurrent = metric.current !== null && metric.current !== undefined && Number.isFinite(Number(metric.current));
+    const hasTarget = metric.target !== null && metric.target !== undefined && Number.isFinite(Number(metric.target));
+    const unit = metric.unit || '';
+
+    if (metric.mode === 'weight') {
+      const curText = hasCurrent ? formatPlainNumber(metric.current) + ' ' + unit : 'Definir peso atual';
+      return curText + ' → Meta ' + formatPlainNumber(metric.target) + ' ' + unit;
+    }
+
+    if (metric.prefix && unit === '€') {
+      const curEuro = hasCurrent ? formatEuro(Number(metric.current)).replace(',00', '') : '€ 0';
+      const tgtEuro = hasTarget ? formatEuro(Number(metric.target)).replace(',00', '') : '€ 0';
+      return curEuro + ' / ' + tgtEuro;
+    }
+
+    if (hasCurrent && hasTarget) {
+      return formatPlainNumber(metric.current) + ' / ' + formatPlainNumber(metric.target) + (unit ? ' ' + unit : '');
+    }
+    if (hasTarget) {
+      return 'Meta: ' + formatPlainNumber(metric.target) + (unit ? ' ' + unit : '');
+    }
+    if (hasCurrent) {
+      return formatPlainNumber(metric.current) + (unit ? ' ' + unit : '');
+    }
+    return '';
+  }
+
+  function sortGoals(goals) {
+    return goals.slice().sort((a, b) => {
+      const pa = PRIORITY_ORDER[a.priority] || 9;
+      const pb = PRIORITY_ORDER[b.priority] || 9;
+      if (pa !== pb) return pa - pb;
+      const qa = sortQuarters(a.quarters)[0] || 'T4';
+      const qb = sortQuarters(b.quarters)[0] || 'T4';
+      return (QUARTER_ORDER[qa] || 9) - (QUARTER_ORDER[qb] || 9);
+    });
+  }
+
+  function renderMetas() {
+    // Overall Summary
+    const totalGoals = state.goals.length;
+    const avgProgress = totalGoals
+      ? Math.round(state.goals.reduce((s, g) => s + clamp(Number(g.progress) || 0, 0, 100), 0) / totalGoals)
+      : 0;
+    let totalSubs = 0;
+    let doneSubs = 0;
+    state.goals.forEach((g) => {
+      const subs = Array.isArray(g.substeps) ? g.substeps : [];
+      totalSubs += subs.length;
+      doneSubs += subs.filter((s) => s.done).length;
+    });
+
+    document.getElementById('goals-overall-percent').textContent = avgProgress + '%';
+    document.getElementById('goals-overall-bar').style.width = avgProgress + '%';
+    document.getElementById('goals-count').textContent = String(totalGoals);
+    document.getElementById('goals-substeps-done').textContent = doneSubs + '/' + totalSubs;
+
+    // Quarter Filter Chips
+    document.querySelectorAll('[data-quarter]').forEach((chip) => {
+      chip.classList.toggle('is-active', chip.dataset.quarter === ui.quarterFilter);
+    });
+
+    const sorted = sortGoals(state.goals);
+    const filtered = sorted.filter((g) => {
+      if (ui.quarterFilter === 'todos') return true;
+      const inGoal = Array.isArray(g.quarters) && g.quarters.includes(ui.quarterFilter);
+      const inSub = Array.isArray(g.substeps) && g.substeps.some((s) => s.quarter === ui.quarterFilter);
+      return inGoal || inSub;
+    });
+
+    const todayKey = toDateKey(new Date());
+    const weeklyWorkouts = countWeekWorkouts(todayKey);
+    const weeklyFaith = countWeekFaith(todayKey);
+
+    const listEl = document.getElementById('goals-list');
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div class="empty-state">Nenhuma meta para este trimestre.</div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered
+      .map((goal) => {
+        const pct = clamp(Math.round(Number(goal.progress) || 0), 0, 100);
+        const quarters = sortQuarters(goal.quarters);
+        const subs = Array.isArray(goal.substeps) ? goal.substeps : [];
+        const subsDone = subs.filter((s) => s.done).length;
+        const isExpanded = ui.expandedGoals.has(goal.id);
+        const isCorpo = goal.id === 'goal_corpo' || /corpo|treino|65\s*kg/i.test(goal.title);
+        const isFe = goal.id === 'goal_fe' || /perto de deus|devocional/i.test(goal.title);
+        const isEditingMetric = ui.editingMetricGoalId === goal.id;
+        const defaultSubQuarter = ui.quarterFilter !== 'todos' ? ui.quarterFilter : (quarters[0] || 'T1');
+
+        const metricBlock = goal.metric
+          ? (isEditingMetric
+              ? `
+                <form class="inline-metric-form" data-metric-form="${escapeHtml(goal.id)}">
+                  <input type="text" inputmode="decimal" name="current" value="${goal.metric.current != null ? escapeHtml(String(goal.metric.current).replace('.', ',')) : ''}" placeholder="Atual" aria-label="Valor atual">
+                  <input type="text" inputmode="decimal" name="target" value="${goal.metric.target != null ? escapeHtml(String(goal.metric.target).replace('.', ',')) : ''}" placeholder="Alvo" aria-label="Valor alvo">
+                  <button type="submit" class="inline-metric-save">Salvar</button>
+                  <button type="button" class="inline-metric-cancel" data-cancel-metric>Cancelar</button>
+                </form>
+              `
+              : `
+                <div class="goal-metric-row">
+                  <div>
+                    <div class="goal-metric-value">${escapeHtml(formatMetricSummary(goal.metric))}</div>
+                    ${goal.metric.note ? `<div class="goal-metric-note">${escapeHtml(goal.metric.note)}</div>` : ''}
+                  </div>
+                  <button type="button" class="goal-metric-edit-btn" data-edit-metric="${escapeHtml(goal.id)}">Atualizar</button>
+                </div>
+              `)
+          : '';
+
+        const substepsHtml = subs
+          .map((sub) => `
+            <div class="substep-row${sub.done ? ' is-checked' : ''}">
+              <button type="button" class="substep-toggle" data-toggle-sub="${escapeHtml(goal.id)}" data-sub-id="${escapeHtml(sub.id)}" aria-pressed="${sub.done ? 'true' : 'false'}">
+                <span class="check-box" aria-hidden="true">${CHECK_ICON_SM}</span>
+                <span class="badge badge-quarter">${escapeHtml(sub.quarter || 'T1')}</span>
+                <span class="substep-text">${escapeHtml(sub.text)}</span>
+              </button>
+              <button type="button" class="icon-btn-sm is-danger" data-delete-sub="${escapeHtml(goal.id)}" data-sub-id="${escapeHtml(sub.id)}" aria-label="Remover sub-etapa">
+                ${TRASH_ICON}
+              </button>
+            </div>
+          `)
+          .join('');
+
+        return `
+          <article class="goal-card${isExpanded ? ' is-expanded' : ''}" data-goal-card="${escapeHtml(goal.id)}">
+            <div class="goal-card-top">
+              <div class="goal-badges-row">
+                <div class="goal-badges-left">
+                  <span class="badge ${PRIORITY_CLASSES[goal.priority] || 'badge-low'}">${escapeHtml(PRIORITY_LABELS[goal.priority] || 'P3 · Baixa')}</span>
+                  ${quarters.map((q) => `<span class="badge badge-quarter">${escapeHtml(q)}</span>`).join('')}
+                </div>
+                <button type="button" class="icon-btn-sm" data-edit-goal="${escapeHtml(goal.id)}" aria-label="Editar meta">
+                  ${EDIT_ICON}
+                </button>
+              </div>
+
+              <h3 class="goal-title">${escapeHtml(goal.title)}</h3>
+
+              ${isCorpo ? `<span class="goal-live-sync">${weeklyWorkouts}/4 treinos nesta semana (sincronizado com Hoje)</span>` : ''}
+              ${isFe ? `<span class="goal-live-sync goal-live-sync-faith">${weeklyFaith}/7 devocionais nesta semana (sincronizado com Hoje)</span>` : ''}
+
+              ${metricBlock}
+
+              <div class="goal-slider-wrap">
+                <div class="goal-slider-head">
+                  <span>Progresso (arraste para editar)</span>
+                  <span class="goal-slider-pct" data-goal-pct="${escapeHtml(goal.id)}">${pct}%</span>
+                </div>
+                <input
+                  type="range"
+                  class="goal-range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="${pct}"
+                  style="--pct: ${pct}%;"
+                  data-goal-slider="${escapeHtml(goal.id)}"
+                  aria-label="Progresso de ${escapeHtml(goal.title)}"
+                >
+              </div>
+            </div>
+
+            <button type="button" class="goal-expand-btn" data-toggle-expand="${escapeHtml(goal.id)}" aria-expanded="${isExpanded ? 'true' : 'false'}">
+              <span>Sub-etapas (${subsDone}/${subs.length})</span>
+              ${CHEVRON_ICON}
+            </button>
+
+            ${isExpanded ? `
+              <div class="goal-substeps-panel">
+                <div class="substeps-list">
+                  ${substepsHtml || '<div class="empty-state">Sem sub-etapas ainda.</div>'}
+                </div>
+                <form class="add-substep-form" data-add-sub-form="${escapeHtml(goal.id)}">
+                  <select name="quarter" aria-label="Trimestre da sub-etapa">
+                    <option value="T1"${defaultSubQuarter === 'T1' ? ' selected' : ''}>T1</option>
+                    <option value="T2"${defaultSubQuarter === 'T2' ? ' selected' : ''}>T2</option>
+                    <option value="T3"${defaultSubQuarter === 'T3' ? ' selected' : ''}>T3</option>
+                    <option value="T4"${defaultSubQuarter === 'T4' ? ' selected' : ''}>T4</option>
+                  </select>
+                  <input type="text" name="text" placeholder="Nova sub-etapa..." required>
+                  <button type="submit" class="add-substep-btn">Adicionar</button>
+                </form>
+                <div class="goal-card-footer-actions">
+                  <button type="button" class="text-btn" data-edit-goal="${escapeHtml(goal.id)}">Editar detalhes da meta</button>
+                </div>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Render: Tab 3 — Revisão
+  // ---------------------------------------------------------------------------
+  function updateBalancePreview() {
+    const incVal = parseEuroInput(document.getElementById('rev-income').value);
+    const expVal = parseEuroInput(document.getElementById('rev-expense').value);
+    const income = Number.isFinite(incVal) ? incVal : 0;
+    const expense = Number.isFinite(expVal) ? expVal : 0;
+    const balance = income - expense;
+
+    const preview = document.getElementById('rev-balance-display');
+    const valEl = document.getElementById('rev-balance-value');
+    valEl.textContent = formatEuro(balance, balance !== 0);
+    preview.classList.remove('is-positive', 'is-negative', 'is-neutral');
+    if (balance > 0) preview.classList.add('is-positive');
+    else if (balance < 0) preview.classList.add('is-negative');
+    else preview.classList.add('is-neutral');
+  }
+
+  function fillReviewFormForWeek(weekStartKey) {
+    const existing = state.reviews.find((r) => r.weekStartKey === weekStartKey);
+    const currentReserve = getCurrentReserve();
+    document.getElementById('rev-stuck').value = existing ? (existing.stuck || '') : '';
+    document.getElementById('rev-content').value = existing ? (existing.content || '') : '';
+    document.getElementById('rev-ads').value = existing ? (existing.ads || '') : '';
+    document.getElementById('rev-faith').value = existing ? (existing.faith || '') : '';
+    document.getElementById('rev-income').value = existing && existing.income != null ? String(existing.income).replace('.', ',') : '';
+    document.getElementById('rev-expense').value = existing && existing.expense != null ? String(existing.expense).replace('.', ',') : '';
+    const reserveVal = existing && existing.reserve != null ? existing.reserve : currentReserve;
+    document.getElementById('rev-reserve').value = reserveVal != null ? String(reserveVal).replace('.', ',') : '';
+    document.getElementById('rev-finance-note').value = existing ? (existing.financeNote || '') : '';
+    updateBalancePreview();
+  }
+
+  function renderRevisao() {
+    const todayKey = toDateKey(new Date());
+    const activeWeekKey = ui.editingReviewWeekKey || getWeekStartKey(todayKey);
+    const existing = state.reviews.find((r) => r.weekStartKey === activeWeekKey);
+
+    document.getElementById('review-week-range').textContent = 'Semana de ' + formatWeekRange(activeWeekKey);
+    const savedBadge = document.getElementById('review-saved-badge');
+    savedBadge.classList.toggle('hidden', !existing);
+    savedBadge.textContent = ui.editingReviewWeekKey ? 'Editando' : 'Salva';
+
+    const weekHabits = countWeekChecks(activeWeekKey);
+    const currentReserve = getCurrentReserve();
+    document.getElementById('review-habits-pill').textContent = weekHabits + '/' + WEEKLY_TOTAL_SLOTS + ' hábitos';
+    document.getElementById('review-reserve-pill').textContent =
+      currentReserve != null
+        ? 'Reserva: ' + formatEuro(currentReserve).replace(',00', '')
+        : 'Reserva: definir';
+
+    const cancelEditBtn = document.getElementById('btn-cancel-edit-review');
+    cancelEditBtn.classList.toggle('hidden', !ui.editingReviewWeekKey);
+    document.getElementById('btn-save-review').textContent = existing
+      ? 'Atualizar revisão desta semana'
+      : 'Salvar revisão da semana';
+
+    // Sunday Ritual Mini-Checklist
+    const ritualState = state.ritualLogs[activeWeekKey] && typeof state.ritualLogs[activeWeekKey] === 'object'
+      ? state.ritualLogs[activeWeekKey]
+      : {};
+    document.getElementById('ritual-list').innerHTML = RITUAL_ITEMS.map((item) => {
+      const done = Boolean(ritualState[item.id]);
+      return `
+        <button type="button" class="ritual-item${done ? ' is-checked' : ''}" data-ritual-id="${item.id}" aria-pressed="${done ? 'true' : 'false'}">
+          <span class="check-box" aria-hidden="true">${CHECK_ICON_SM}</span>
+          <span>${escapeHtml(item.label)}</span>
+        </button>
+      `;
+    }).join('');
+
+    // Populate form if user didn't actively type yet or switched week
+    if (!document.getElementById('review-form').contains(document.activeElement)) {
+      fillReviewFormForWeek(activeWeekKey);
+    }
+
+    // History List
+    const history = state.reviews
+      .slice()
+      .sort((a, b) => String(b.weekStartKey).localeCompare(String(a.weekStartKey)));
+
+    document.getElementById('review-history-count').textContent =
+      history.length === 1 ? '1 salva' : history.length + ' salvas';
+
+    const historyEl = document.getElementById('reviews-history');
+    if (history.length === 0) {
+      historyEl.innerHTML = '<div class="empty-state">Suas revisões de domingo aparecerão aqui.</div>';
+      return;
+    }
+
+    historyEl.innerHTML = history
+      .map((rev) => {
+        const balance = (Number(rev.income) || 0) - (Number(rev.expense) || 0);
+        const balClass = balance > 0 ? 'badge-accent' : (balance < 0 ? 'badge-rose' : 'badge-muted');
+        const score = Number.isFinite(Number(rev.habitsScore)) ? rev.habitsScore : countWeekChecks(rev.weekStartKey);
+        return `
+          <article class="history-card">
+            <div class="history-head">
+              <div>
+                <h3 class="history-week">Semana ${escapeHtml(formatWeekRange(rev.weekStartKey))}</h3>
+                <div class="history-badges">
+                  <span class="badge badge-muted">${score}/${WEEKLY_TOTAL_SLOTS} hábitos</span>
+                  <span class="badge ${balClass}">${escapeHtml(formatEuro(balance, balance !== 0))}</span>
+                </div>
+              </div>
+              <div class="history-actions">
+                <button type="button" class="icon-btn-sm" data-edit-review="${escapeHtml(rev.weekStartKey)}" aria-label="Editar revisão">
+                  ${EDIT_ICON}
+                </button>
+                <button type="button" class="icon-btn-sm is-danger" data-delete-review="${escapeHtml(rev.weekStartKey)}" aria-label="Excluir revisão">
+                  ${TRASH_ICON}
+                </button>
+              </div>
+            </div>
+            <div class="history-qa">
+              <div class="qa-item">
+                <span class="qa-q">Onde travei</span>
+                <p class="qa-a">${escapeHtml(rev.stuck || '—')}</p>
+              </div>
+              <div class="qa-item">
+                <span class="qa-q">Conteúdo com mais resultado</span>
+                <p class="qa-a">${escapeHtml(rev.content || '—')}</p>
+              </div>
+              <div class="qa-item">
+                <span class="qa-q">Tráfego Pago</span>
+                <p class="qa-a">${escapeHtml(rev.ads || '—')}</p>
+              </div>
+              <div class="qa-item">
+                <span class="qa-q">Conexão com Deus e paz</span>
+                <p class="qa-a">${escapeHtml(rev.faith || '—')}</p>
+              </div>
+              <div class="qa-item">
+                <span class="qa-q">Resumo financeiro (€)</span>
+                <p class="qa-a">Entrou: ${escapeHtml(formatEuro(Number(rev.income) || 0))} · Saiu: ${escapeHtml(formatEuro(Number(rev.expense) || 0))}${rev.reserve != null && Number.isFinite(Number(rev.reserve)) ? ' · Reserva: ' + escapeHtml(formatEuro(Number(rev.reserve)).replace(',00', '')) : ''}${rev.financeNote ? ' — ' + escapeHtml(rev.financeNote) : ''}</p>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Modals (Bottom Sheets)
+  // ---------------------------------------------------------------------------
+  function closeAllModals() {
+    document.querySelectorAll('.modal-overlay').forEach((m) => {
+      m.hidden = true;
+      m.classList.remove('is-open');
+      m.setAttribute('aria-hidden', 'true');
+    });
+    document.body.style.overflow = '';
+    if (ui.activeTab === 'hoje') {
+      ui.visionPaused = false;
+      startVisionAutoplay();
+    }
+  }
+
+  function openModal(id) {
+    closeAllModals();
+    const el = document.getElementById(id);
+    if (!el) return;
+    stopVisionAutoplay();
+    el.hidden = false;
+    el.classList.add('is-open');
+    el.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.hidden = true;
+    el.classList.remove('is-open');
+    el.setAttribute('aria-hidden', 'true');
+    if (!isAnyModalOpen()) {
+      document.body.style.overflow = '';
+      if (ui.activeTab === 'hoje') {
+        ui.visionPaused = false;
+        startVisionAutoplay();
+      }
+    }
+  }
+
+  function openGoalModal(goalId) {
+    const titleEl = document.getElementById('modal-goal-title');
+    const idInput = document.getElementById('goal-edit-id');
+    const nameInput = document.getElementById('goal-title-input');
+    const prioInput = document.getElementById('goal-priority-input');
+    const progInput = document.getElementById('goal-progress-input');
+    const curInput = document.getElementById('goal-metric-current');
+    const tgtInput = document.getElementById('goal-metric-target');
+    const unitInput = document.getElementById('goal-metric-unit');
+    const noteInput = document.getElementById('goal-metric-note');
+    const delBtn = document.getElementById('btn-delete-goal');
+
+    const goal = goalId ? state.goals.find((g) => g.id === goalId) : null;
+    if (goal) {
+      titleEl.textContent = 'Editar meta';
+      idInput.value = goal.id;
+      nameInput.value = goal.title;
+      prioInput.value = goal.priority || 'media';
+      progInput.value = String(clamp(Math.round(Number(goal.progress) || 0), 0, 100));
+      curInput.value = goal.metric && goal.metric.current != null ? String(goal.metric.current).replace('.', ',') : '';
+      tgtInput.value = goal.metric && goal.metric.target != null ? String(goal.metric.target).replace('.', ',') : '';
+      unitInput.value = goal.metric && goal.metric.unit ? goal.metric.unit : '';
+      noteInput.value = goal.metric && goal.metric.note ? goal.metric.note : '';
+      const qSet = new Set(goal.quarters || ['T1']);
+      document.querySelectorAll('#goal-quarters-toggles .q-toggle').forEach((btn) => {
+        btn.classList.toggle('is-active', qSet.has(btn.dataset.q));
+      });
+      delBtn.classList.remove('hidden');
+    } else {
+      titleEl.textContent = 'Nova meta';
+      idInput.value = '';
+      nameInput.value = '';
+      prioInput.value = 'media';
+      progInput.value = '0';
+      curInput.value = '';
+      tgtInput.value = '';
+      unitInput.value = '';
+      noteInput.value = '';
+      document.querySelectorAll('#goal-quarters-toggles .q-toggle').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.q === (ui.quarterFilter !== 'todos' ? ui.quarterFilter : 'T1'));
+      });
+      delBtn.classList.add('hidden');
+    }
+
+    openModal('modal-goal');
+  }
+
+  function updateDreamPreview() {
+    const preview = document.getElementById('dream-preview');
+    const titleEl = document.getElementById('dream-preview-title');
+    const phraseEl = document.getElementById('dream-preview-phrase');
+    const clearBtn = document.getElementById('btn-clear-dream-image');
+    const theme = /^grad-[1-6]$/.test(ui.editingDreamTheme) ? ui.editingDreamTheme : 'grad-1';
+
+    preview.className = 'dream-preview dream-' + theme;
+    const oldImg = preview.querySelector('.dream-bg-img');
+    if (oldImg) oldImg.remove();
+
+    const safeImg = isSafeImageSrc(ui.editingDreamImage) ? ui.editingDreamImage.trim() : '';
+    if (safeImg) {
+      const img = document.createElement('img');
+      img.className = 'dream-bg-img';
+      img.src = safeImg;
+      img.alt = '';
+      img.onerror = () => {
+        img.style.display = 'none';
+      };
+      preview.insertBefore(img, preview.firstChild);
+    }
+
+    titleEl.textContent = document.getElementById('dream-title-input').value.trim() || 'Título do sonho';
+    phraseEl.textContent = document.getElementById('dream-phrase-input').value.trim() || 'Frase inspiradora';
+    clearBtn.classList.toggle('hidden', !safeImg);
+
+    document.querySelectorAll('#dream-theme-picker .theme-swatch').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.dreamTheme === theme);
+    });
+  }
+
+  function openDreamModal(dreamId) {
+    const dream = state.dreams.find((d) => d.id === dreamId);
+    if (!dream) return;
+    document.getElementById('dream-edit-id').value = dream.id;
+    document.getElementById('dream-title-input').value = dream.title || '';
+    document.getElementById('dream-phrase-input').value = dream.phrase || '';
+    ui.editingDreamTheme = /^grad-[1-6]$/.test(dream.theme) ? dream.theme : 'grad-1';
+    ui.editingDreamImage = resolveDreamImage(dream);
+    const isExternalUrl = /^https?:\/\/|^\.\//i.test(ui.editingDreamImage);
+    document.getElementById('dream-image-url').value = isExternalUrl ? ui.editingDreamImage : '';
+    document.getElementById('dream-image-file').value = '';
+    updateDreamPreview();
+    openModal('modal-dream');
+  }
+
+  function renderBackupSummary() {
+    const daysWithChecks = Object.keys(state.dailyLogs).filter((k) => countDayChecks(k) > 0).length;
+    document.getElementById('storage-summary').innerHTML = `
+      <div class="storage-stat"><strong>${daysWithChecks}</strong><span>dias registrados</span></div>
+      <div class="storage-stat"><strong>${state.goals.length}</strong><span>metas salvas</span></div>
+      <div class="storage-stat"><strong>${state.ideas.length}</strong><span>ideias salvas</span></div>
+      <div class="storage-stat"><strong>${state.reviews.length}</strong><span>revisões semanais</span></div>
+    `;
+  }
+
+  function exportBackup() {
+    const payload = JSON.stringify(state, null, 2);
+    const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'meu2027-backup-' + toDateKey(new Date()) + '.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Backup JSON exportado!');
+  }
+
+  function importBackupFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        if (!isValidBackup(parsed)) {
+          showToast('Arquivo JSON inválido para o Meu 2027.');
+          return;
+        }
+        const ok = window.confirm('Importar este backup vai substituir todos os dados atuais neste aparelho. Deseja continuar?');
+        if (!ok) return;
+        state = normalizeState(parsed);
+        saveState();
+        applyTheme();
+        renderAll();
+        renderBackupSummary();
+        closeModal('modal-backup');
+        showToast('Backup importado com sucesso!');
+      } catch (err) {
+        showToast('Erro ao ler o arquivo JSON.');
+      }
+    };
+    reader.onerror = () => showToast('Não foi possível abrir o arquivo.');
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderHoje();
+    renderMetas();
+    renderRevisao();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Event Wiring
+  // ---------------------------------------------------------------------------
+  function bindEvents() {
+    // Bottom Navigation
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Header Backup button
+    document.getElementById('btn-open-backup').addEventListener('click', () => {
+      ui.resetArmed = false;
+      clearTimeout(ui.resetTimer);
+      document.getElementById('btn-reset-data').textContent = 'Restaurar dados iniciais';
+      renderBackupSummary();
+      openModal('modal-backup');
+    });
+
+    // Modal close buttons & backdrop click
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeModal(btn.dataset.closeModal);
+      });
+    });
+    document.querySelectorAll('.modal-overlay').forEach((overlay) => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeModal(overlay.id);
+      });
+    });
+
+    // ESC closes modals
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const anyOpen = Array.from(document.querySelectorAll('.modal-overlay')).some(
+          (m) => !m.hidden || m.classList.contains('is-open')
+        );
+        if (anyOpen) closeAllModals();
+      }
+    });
+
+    // Week strip date select
+    document.getElementById('week-strip').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-select-date]');
+      if (!btn) return;
+      ui.selectedDate = btn.dataset.selectDate;
+      renderHeader();
+      renderHoje();
+    });
+
+    document.getElementById('btn-go-today').addEventListener('click', () => {
+      ui.selectedDate = toDateKey(new Date());
+      renderHeader();
+      renderHoje();
+    });
+
+    // Daily habits toggle
+    document.getElementById('habits-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-habit-id]');
+      if (!btn) return;
+      const habitId = btn.dataset.habitId;
+      if (!state.dailyLogs[ui.selectedDate]) {
+        state.dailyLogs[ui.selectedDate] = {};
+      }
+      state.dailyLogs[ui.selectedDate][habitId] = !state.dailyLogs[ui.selectedDate][habitId];
+      saveState();
+      renderHoje();
+    });
+
+    // Vision Board 3D — swipe, clique no card lateral ou editar, dots e pausa de autoplay
+    const visionBoard = document.getElementById('vision-board');
+    let touchStartX = null;
+    let touchStartY = null;
+    let didSwipe = false;
+
+    visionBoard.addEventListener('touchstart', (e) => {
+      pauseVisionForInteraction();
+      if (e.touches && e.touches.length) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        didSwipe = false;
+      }
+    }, { passive: true });
+
+    visionBoard.addEventListener('touchend', (e) => {
+      if (touchStartX !== null && e.changedTouches && e.changedTouches.length) {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+          didSwipe = true;
+          goToVisionSlide(ui.visionIndex + (dx < 0 ? 1 : -1));
+        }
+      }
+      touchStartX = null;
+      touchStartY = null;
+      resumeVisionAfterDelay(3500);
+    }, { passive: true });
+
+    visionBoard.addEventListener('mouseenter', pauseVisionForInteraction);
+    visionBoard.addEventListener('mouseleave', () => resumeVisionAfterDelay(2000));
+
+    visionBoard.addEventListener('click', (e) => {
+      if (didSwipe) {
+        didSwipe = false;
+        return;
+      }
+      const editBtn = e.target.closest('[data-edit-dream]');
+      if (editBtn) {
+        e.stopPropagation();
+        pauseVisionForInteraction();
+        openDreamModal(editBtn.dataset.editDream);
+        return;
+      }
+      const card = e.target.closest('.dream-card');
+      if (!card) return;
+      const idx = Number(card.dataset.dreamIdx);
+      if (idx !== ui.visionIndex) {
+        pauseVisionForInteraction();
+        goToVisionSlide(idx);
+        resumeVisionAfterDelay(3500);
+      } else {
+        pauseVisionForInteraction();
+        openDreamModal(card.dataset.dreamId);
+      }
+    });
+
+    document.getElementById('vision-dots').addEventListener('click', (e) => {
+      const dot = e.target.closest('[data-vision-dot]');
+      if (!dot) return;
+      const idx = Number(dot.dataset.visionDot);
+      if (Number.isFinite(idx)) {
+        pauseVisionForInteraction();
+        goToVisionSlide(idx);
+        resumeVisionAfterDelay(3500);
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopVisionAutoplay();
+      else if (ui.activeTab === 'hoje' && !isAnyModalOpen()) startVisionAutoplay();
+    });
+
+    document.getElementById('dream-title-input').addEventListener('input', updateDreamPreview);
+    document.getElementById('dream-phrase-input').addEventListener('input', updateDreamPreview);
+
+    document.getElementById('dream-image-url').addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      ui.editingDreamImage = val;
+      updateDreamPreview();
+    });
+
+    document.getElementById('dream-image-file').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressImageToDataUrl(file)
+        .then((dataUrl) => {
+          ui.editingDreamImage = dataUrl;
+          document.getElementById('dream-image-url').value = '';
+          updateDreamPreview();
+          showToast('Imagem carregada!');
+        })
+        .catch(() => {
+          showToast('Não foi possível carregar esta imagem.');
+        });
+      e.target.value = '';
+    });
+
+    document.getElementById('btn-clear-dream-image').addEventListener('click', () => {
+      ui.editingDreamImage = 'none';
+      document.getElementById('dream-image-url').value = '';
+      document.getElementById('dream-image-file').value = '';
+      updateDreamPreview();
+    });
+
+    document.getElementById('dream-theme-picker').addEventListener('click', (e) => {
+      const swatch = e.target.closest('[data-dream-theme]');
+      if (!swatch) return;
+      ui.editingDreamTheme = swatch.dataset.dreamTheme;
+      updateDreamPreview();
+    });
+
+    document.getElementById('form-dream').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const dreamId = document.getElementById('dream-edit-id').value;
+      const title = document.getElementById('dream-title-input').value.trim();
+      if (!title) {
+        showToast('Digite um título curto para o sonho.');
+        return;
+      }
+      const phrase = document.getElementById('dream-phrase-input').value.trim();
+      const imgUrlRaw = document.getElementById('dream-image-url').value.trim();
+      const finalImage = imgUrlRaw
+        ? (isSafeImageSrc(imgUrlRaw) ? imgUrlRaw : '')
+        : (ui.editingDreamImage === 'none'
+            ? 'none'
+            : (isSafeImageSrc(ui.editingDreamImage) ? ui.editingDreamImage : ''));
+
+      if (imgUrlRaw && !finalImage) {
+        showToast('Use um link válido começando com https:// ou http://.');
+        return;
+      }
+
+      const dream = state.dreams.find((d) => d.id === dreamId);
+      if (dream) {
+        dream.title = title;
+        dream.phrase = phrase;
+        dream.theme = /^grad-[1-6]$/.test(ui.editingDreamTheme) ? ui.editingDreamTheme : 'grad-1';
+        dream.image = finalImage;
+      }
+      saveState();
+      closeModal('modal-dream');
+      renderVisionBoard();
+      showToast('Sonho atualizado!');
+    });
+
+    // Quick Action: Idea
+    document.getElementById('btn-open-idea').addEventListener('click', () => {
+      document.getElementById('form-idea').reset();
+      document.getElementById('idea-type').value = 'reels';
+      document.querySelectorAll('[data-idea-type]').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.ideaType === 'reels');
+      });
+      openModal('modal-idea');
+      setTimeout(() => document.getElementById('idea-text').focus(), 120);
+    });
+
+    document.querySelectorAll('[data-idea-type]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const type = btn.dataset.ideaType;
+        document.getElementById('idea-type').value = type;
+        document.querySelectorAll('[data-idea-type]').forEach((b) => {
+          b.classList.toggle('is-active', b === btn);
+        });
+      });
+    });
+
+    document.getElementById('form-idea').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = document.getElementById('idea-text').value.trim();
+      if (!text) {
+        showToast('Escreva sua ideia antes de salvar.');
+        return;
+      }
+      const type = document.getElementById('idea-type').value === 'criativo' ? 'criativo' : 'reels';
+      state.ideas.push({
+        id: genId('idea'),
+        type,
+        text,
+        done: false,
+        date: ui.selectedDate,
+        createdAt: new Date().toISOString()
+      });
+      saveState();
+      closeModal('modal-idea');
+      renderHoje();
+      showToast('Ideia salva!');
+    });
+
+    // Ideas Filter & List Actions
+    document.getElementById('idea-filter-chips').addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-idea-filter]');
+      if (!chip) return;
+      ui.ideaFilter = chip.dataset.ideaFilter;
+      renderHoje();
+    });
+
+    document.getElementById('ideas-list').addEventListener('click', (e) => {
+      const toggleBtn = e.target.closest('[data-toggle-idea]');
+      if (toggleBtn) {
+        const idea = state.ideas.find((x) => x.id === toggleBtn.dataset.toggleIdea);
+        if (idea) {
+          idea.done = !idea.done;
+          saveState();
+          renderHoje();
+        }
+        return;
+      }
+      const delBtn = e.target.closest('[data-delete-idea]');
+      if (delBtn) {
+        state.ideas = state.ideas.filter((x) => x.id !== delBtn.dataset.deleteIdea);
+        saveState();
+        renderHoje();
+        showToast('Ideia removida.');
+      }
+    });
+
+    // Tab 2: Quarter filters
+    document.getElementById('quarter-filter-chips').addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-quarter]');
+      if (!chip) return;
+      ui.quarterFilter = chip.dataset.quarter;
+      renderMetas();
+    });
+
+    // New Goal button
+    document.getElementById('btn-new-goal').addEventListener('click', () => openGoalModal(null));
+
+    // Goal Modal quarter toggles
+    document.getElementById('goal-quarters-toggles').addEventListener('click', (e) => {
+      const btn = e.target.closest('.q-toggle');
+      if (!btn) return;
+      btn.classList.toggle('is-active');
+    });
+
+    // Save Goal Modal
+    document.getElementById('form-goal').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('goal-title-input').value.trim();
+      if (!title) {
+        showToast('Digite o título da meta.');
+        return;
+      }
+      const editId = document.getElementById('goal-edit-id').value;
+      const priority = document.getElementById('goal-priority-input').value;
+      const progress = clamp(Math.round(Number(document.getElementById('goal-progress-input').value) || 0), 0, 100);
+      const selectedQuarters = Array.from(document.querySelectorAll('#goal-quarters-toggles .q-toggle.is-active'))
+        .map((b) => b.dataset.q);
+      const quarters = selectedQuarters.length ? sortQuarters(selectedQuarters) : ['T1'];
+
+      const curRaw = document.getElementById('goal-metric-current').value.trim();
+      const tgtRaw = document.getElementById('goal-metric-target').value.trim();
+      const unit = document.getElementById('goal-metric-unit').value.trim();
+      const note = document.getElementById('goal-metric-note').value.trim();
+
+      const curParsed = curRaw ? parseEuroInput(curRaw) : null;
+      const tgtParsed = tgtRaw ? parseEuroInput(tgtRaw) : null;
+      const hasMetric = curParsed !== null || tgtParsed !== null || unit || note;
+
+      if (editId) {
+        const existing = state.goals.find((g) => g.id === editId);
+        if (existing) {
+          existing.title = title;
+          existing.priority = priority;
+          existing.quarters = quarters;
+          existing.progress = progress;
+          existing.metric = hasMetric
+            ? {
+                ...(existing.metric || {}),
+                current: Number.isFinite(curParsed) ? curParsed : null,
+                target: Number.isFinite(tgtParsed) ? tgtParsed : null,
+                unit,
+                note
+              }
+            : null;
+        }
+        showToast('Meta atualizada!');
+      } else {
+        const newId = genId('goal');
+        state.goals.push({
+          id: newId,
+          title,
+          priority,
+          quarters,
+          progress,
+          metric: hasMetric
+            ? {
+                current: Number.isFinite(curParsed) ? curParsed : null,
+                target: Number.isFinite(tgtParsed) ? tgtParsed : null,
+                unit,
+                note
+              }
+            : null,
+          substeps: []
+        });
+        ui.expandedGoals.add(newId);
+        showToast('Nova meta criada!');
+      }
+
+      saveState();
+      closeModal('modal-goal');
+      renderMetas();
+    });
+
+    // Delete Goal
+    document.getElementById('btn-delete-goal').addEventListener('click', () => {
+      const editId = document.getElementById('goal-edit-id').value;
+      if (!editId) return;
+      if (!window.confirm('Excluir esta meta e suas sub-etapas?')) return;
+      state.goals = state.goals.filter((g) => g.id !== editId);
+      ui.expandedGoals.delete(editId);
+      saveState();
+      closeModal('modal-goal');
+      renderMetas();
+      showToast('Meta excluída.');
+    });
+
+    // Goals List delegated interactions
+    const goalsList = document.getElementById('goals-list');
+    goalsList.addEventListener('input', (e) => {
+      const slider = e.target.closest('[data-goal-slider]');
+      if (!slider) return;
+      const goalId = slider.dataset.goalSlider;
+      const pct = clamp(Math.round(Number(slider.value) || 0), 0, 100);
+      slider.style.setProperty('--pct', pct + '%');
+      const pctLabel = goalsList.querySelector('[data-goal-pct="' + goalId + '"]');
+      if (pctLabel) pctLabel.textContent = pct + '%';
+      const goal = state.goals.find((g) => g.id === goalId);
+      if (goal) {
+        goal.progress = pct;
+        const avg = Math.round(state.goals.reduce((s, g) => s + clamp(Number(g.progress) || 0, 0, 100), 0) / state.goals.length);
+        document.getElementById('goals-overall-percent').textContent = avg + '%';
+        document.getElementById('goals-overall-bar').style.width = avg + '%';
+      }
+    });
+
+    goalsList.addEventListener('change', (e) => {
+      const slider = e.target.closest('[data-goal-slider]');
+      if (!slider) return;
+      saveState();
+    });
+
+    goalsList.addEventListener('click', (e) => {
+      const expandBtn = e.target.closest('[data-toggle-expand]');
+      if (expandBtn) {
+        const id = expandBtn.dataset.toggleExpand;
+        if (ui.expandedGoals.has(id)) ui.expandedGoals.delete(id);
+        else ui.expandedGoals.add(id);
+        renderMetas();
+        return;
+      }
+
+      const editGoalBtn = e.target.closest('[data-edit-goal]');
+      if (editGoalBtn) {
+        openGoalModal(editGoalBtn.dataset.editGoal);
+        return;
+      }
+
+      const editMetricBtn = e.target.closest('[data-edit-metric]');
+      if (editMetricBtn) {
+        ui.editingMetricGoalId = editMetricBtn.dataset.editMetric;
+        renderMetas();
+        return;
+      }
+
+      if (e.target.closest('[data-cancel-metric]')) {
+        ui.editingMetricGoalId = null;
+        renderMetas();
+        return;
+      }
+
+      const toggleSub = e.target.closest('[data-toggle-sub]');
+      if (toggleSub) {
+        const goal = state.goals.find((g) => g.id === toggleSub.dataset.toggleSub);
+        if (goal && Array.isArray(goal.substeps)) {
+          const sub = goal.substeps.find((s) => s.id === toggleSub.dataset.subId);
+          if (sub) {
+            sub.done = !sub.done;
+            saveState();
+            renderMetas();
+          }
+        }
+        return;
+      }
+
+      const delSub = e.target.closest('[data-delete-sub]');
+      if (delSub) {
+        const goal = state.goals.find((g) => g.id === delSub.dataset.deleteSub);
+        if (goal && Array.isArray(goal.substeps)) {
+          goal.substeps = goal.substeps.filter((s) => s.id !== delSub.dataset.subId);
+          saveState();
+          renderMetas();
+        }
+      }
+    });
+
+    goalsList.addEventListener('submit', (e) => {
+      const metricForm = e.target.closest('[data-metric-form]');
+      if (metricForm) {
+        e.preventDefault();
+        const goal = state.goals.find((g) => g.id === metricForm.dataset.metricForm);
+        if (goal && goal.metric) {
+          const curRaw = metricForm.querySelector('[name="current"]').value.trim();
+          const tgtRaw = metricForm.querySelector('[name="target"]').value.trim();
+          const curVal = curRaw ? parseEuroInput(curRaw) : null;
+          const tgtVal = tgtRaw ? parseEuroInput(tgtRaw) : null;
+          if (curRaw && !Number.isFinite(curVal)) {
+            showToast('Valor atual inválido.');
+            return;
+          }
+          if (tgtRaw && !Number.isFinite(tgtVal)) {
+            showToast('Valor alvo inválido.');
+            return;
+          }
+          goal.metric.current = curVal;
+          goal.metric.target = tgtVal;
+          if (goal.metric.mode !== 'weight' && Number.isFinite(curVal) && Number.isFinite(tgtVal) && tgtVal > 0) {
+            goal.progress = clamp(Math.round((curVal / tgtVal) * 100), 0, 100);
+          }
+          ui.editingMetricGoalId = null;
+          saveState();
+          renderMetas();
+          showToast('Métrica atualizada!');
+        }
+        return;
+      }
+
+      const addSubForm = e.target.closest('[data-add-sub-form]');
+      if (addSubForm) {
+        e.preventDefault();
+        const goal = state.goals.find((g) => g.id === addSubForm.dataset.addSubForm);
+        const textInput = addSubForm.querySelector('[name="text"]');
+        const qSelect = addSubForm.querySelector('[name="quarter"]');
+        const text = textInput.value.trim();
+        if (!goal || !text) return;
+        if (!Array.isArray(goal.substeps)) goal.substeps = [];
+        goal.substeps.push({
+          id: genId('sub'),
+          quarter: qSelect.value || 'T1',
+          text,
+          done: false
+        });
+        saveState();
+        renderMetas();
+        showToast('Sub-etapa adicionada!');
+      }
+    });
+
+    // Tab 3: Revisão
+    document.getElementById('ritual-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-ritual-id]');
+      if (!btn) return;
+      const activeWeekKey = ui.editingReviewWeekKey || getWeekStartKey(toDateKey(new Date()));
+      if (!state.ritualLogs[activeWeekKey]) state.ritualLogs[activeWeekKey] = {};
+      const id = btn.dataset.ritualId;
+      state.ritualLogs[activeWeekKey][id] = !state.ritualLogs[activeWeekKey][id];
+      saveState();
+      renderRevisao();
+    });
+
+    document.getElementById('rev-income').addEventListener('input', updateBalancePreview);
+    document.getElementById('rev-expense').addEventListener('input', updateBalancePreview);
+
+    document.getElementById('btn-cancel-edit-review').addEventListener('click', () => {
+      ui.editingReviewWeekKey = null;
+      const currentWeekKey = getWeekStartKey(toDateKey(new Date()));
+      fillReviewFormForWeek(currentWeekKey);
+      renderHeader();
+      renderRevisao();
+    });
+
+    document.getElementById('review-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const activeWeekKey = ui.editingReviewWeekKey || getWeekStartKey(toDateKey(new Date()));
+      const stuck = document.getElementById('rev-stuck').value.trim();
+      const content = document.getElementById('rev-content').value.trim();
+      const ads = document.getElementById('rev-ads').value.trim();
+      const faith = document.getElementById('rev-faith').value.trim();
+      const incRaw = document.getElementById('rev-income').value.trim();
+      const expRaw = document.getElementById('rev-expense').value.trim();
+      const resRaw = document.getElementById('rev-reserve').value.trim();
+      const financeNote = document.getElementById('rev-finance-note').value.trim();
+
+      const income = incRaw ? parseEuroInput(incRaw) : 0;
+      const expense = expRaw ? parseEuroInput(expRaw) : 0;
+      const reserve = resRaw ? parseEuroInput(resRaw) : null;
+      if (incRaw && !Number.isFinite(income)) {
+        showToast('Valor de quanto entrou inválido.');
+        return;
+      }
+      if (expRaw && !Number.isFinite(expense)) {
+        showToast('Valor de quanto saiu inválido.');
+        return;
+      }
+      if (resRaw && !Number.isFinite(reserve)) {
+        showToast('Saldo atual da reserva inválido.');
+        return;
+      }
+
+      const payload = {
+        weekStartKey: activeWeekKey,
+        stuck,
+        content,
+        ads,
+        faith,
+        income: Math.round((income || 0) * 100) / 100,
+        expense: Math.round((expense || 0) * 100) / 100,
+        reserve: reserve !== null ? Math.round(reserve * 100) / 100 : null,
+        financeNote,
+        habitsScore: countWeekChecks(activeWeekKey),
+        updatedAt: new Date().toISOString()
+      };
+
+      const existingIdx = state.reviews.findIndex((r) => r.weekStartKey === activeWeekKey);
+      if (existingIdx >= 0) {
+        state.reviews[existingIdx] = payload;
+      } else {
+        state.reviews.push(payload);
+      }
+
+      // Sync reserve goal when updating current or latest week
+      const currentWeekKey = getWeekStartKey(toDateKey(new Date()));
+      const latestWeekKey = state.reviews
+        .map((r) => r.weekStartKey)
+        .sort()
+        .pop();
+      if (payload.reserve !== null && (activeWeekKey === currentWeekKey || activeWeekKey === latestWeekKey)) {
+        const reserveGoal = state.goals.find((g) => g.id === 'goal_reserva');
+        if (reserveGoal && reserveGoal.metric) {
+          reserveGoal.metric.current = payload.reserve;
+          const target = Number(reserveGoal.metric.target);
+          if (Number.isFinite(target) && target > 0) {
+            reserveGoal.progress = clamp(Math.round((payload.reserve / target) * 100), 0, 100);
+          }
+        }
+      }
+
+      ui.editingReviewWeekKey = null;
+      saveState();
+      if (document.activeElement) document.activeElement.blur();
+      fillReviewFormForWeek(getWeekStartKey(toDateKey(new Date())));
+      renderHeader();
+      renderRevisao();
+      showToast('Revisão da semana salva!');
+    });
+
+    document.getElementById('reviews-history').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-edit-review]');
+      if (editBtn) {
+        ui.editingReviewWeekKey = editBtn.dataset.editReview;
+        fillReviewFormForWeek(ui.editingReviewWeekKey);
+        renderHeader();
+        renderRevisao();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const delBtn = e.target.closest('[data-delete-review]');
+      if (delBtn) {
+        if (!window.confirm('Excluir esta revisão do histórico?')) return;
+        const wk = delBtn.dataset.deleteReview;
+        state.reviews = state.reviews.filter((r) => r.weekStartKey !== wk);
+        if (ui.editingReviewWeekKey === wk) ui.editingReviewWeekKey = null;
+        saveState();
+        renderRevisao();
+        showToast('Revisão removida.');
+      }
+    });
+
+    // Backup & Settings
+    document.getElementById('btn-export-json').addEventListener('click', exportBackup);
+
+    document.getElementById('input-import-json').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      importBackupFile(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btn-toggle-theme').addEventListener('click', () => {
+      state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+      state.settings.themeVersion = 2;
+      saveState();
+      applyTheme();
+    });
+
+    document.getElementById('btn-reset-data').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      if (!ui.resetArmed) {
+        ui.resetArmed = true;
+        btn.textContent = 'Toque novamente para confirmar';
+        clearTimeout(ui.resetTimer);
+        ui.resetTimer = setTimeout(() => {
+          ui.resetArmed = false;
+          btn.textContent = 'Restaurar dados iniciais';
+        }, 4000);
+        return;
+      }
+      clearTimeout(ui.resetTimer);
+      ui.resetArmed = false;
+      state = createDefaultState();
+      ui.expandedGoals.clear();
+      ui.editingMetricGoalId = null;
+      ui.editingReviewWeekKey = null;
+      saveState();
+      applyTheme();
+      renderAll();
+      renderBackupSummary();
+      btn.textContent = 'Restaurar dados iniciais';
+      closeModal('modal-backup');
+      showToast('Dados iniciais restaurados.');
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Init & Service Worker (only on http/https so file:// works cleanly)
+  // ---------------------------------------------------------------------------
+  function init() {
+    saveState();
+    applyTheme();
+    closeAllModals();
+    bindEvents();
+    renderAll();
+    startVisionAutoplay();
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
