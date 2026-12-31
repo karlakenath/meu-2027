@@ -356,6 +356,8 @@ html[data-theme="dark"] .privacy-pill-btn {
 /* Modo Privacidade (borra apenas textos pessoais, mantendo layout/cores/barras) */
 html.privacy-mode .dream-title,
 html.privacy-mode .dream-phrase,
+html.privacy-mode .habit-title,
+html.privacy-mode .habit-desc,
 html.privacy-mode #ideas-list .row-title,
 html.privacy-mode .goal-title,
 html.privacy-mode .goal-metric-value,
