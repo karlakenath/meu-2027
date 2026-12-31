@@ -1548,6 +1548,7 @@
     document.getElementById('btn-toggle-privacy').addEventListener('click', () => {
       ui.privacyMode = !ui.privacyMode;
       document.documentElement.classList.toggle('privacy-mode', ui.privacyMode);
+      document.body.classList.toggle('privacy-mode', ui.privacyMode);
       const btn = document.getElementById('btn-toggle-privacy');
       btn.classList.toggle('is-active', ui.privacyMode);
       btn.setAttribute('aria-pressed', ui.privacyMode ? 'true' : 'false');

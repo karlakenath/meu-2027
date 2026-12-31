@@ -353,13 +353,14 @@ html[data-theme="dark"] .privacy-pill-btn {
   color: #FFFFFF;
 }
 
-/* Modo Privacidade (borra apenas textos pessoais, mantendo layout/cores/barras) */
+/* Modo Privacidade (borra textos pessoais e fotos do carrossel, mantendo layout/cores/barras) */
 html.privacy-mode .dream-title,
 html.privacy-mode .dream-phrase,
 html.privacy-mode .habit-title,
 html.privacy-mode .habit-desc,
 html.privacy-mode #ideas-list .row-title,
 html.privacy-mode .goal-title,
+html.privacy-mode .goal-live-sync,
 html.privacy-mode .goal-metric-value,
 html.privacy-mode .goal-metric-note,
 html.privacy-mode .substep-text,
@@ -375,15 +376,36 @@ html.privacy-mode #rev-balance-value,
 html.privacy-mode #review-reserve-pill,
 html.privacy-mode .history-qa .qa-a,
 html.privacy-mode .history-badges .badge-accent,
-html.privacy-mode .history-badges .badge-rose {
-  filter: blur(8px);
-  user-select: none;
-  -webkit-user-select: none;
+html.privacy-mode .history-badges .badge-rose,
+body.privacy-mode .dream-title,
+body.privacy-mode .dream-phrase,
+body.privacy-mode .habit-title,
+body.privacy-mode .habit-desc,
+body.privacy-mode #ideas-list .row-title,
+body.privacy-mode .goal-title,
+body.privacy-mode .goal-live-sync,
+body.privacy-mode .goal-metric-value,
+body.privacy-mode .goal-metric-note,
+body.privacy-mode .substep-text {
+  filter: blur(8px) !important;
+  -webkit-filter: blur(8px) !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
 }
 
-html.privacy-mode .dream-bg-img {
-  filter: blur(12px) saturate(0.9);
-  transform: scale(1.08);
+html.privacy-mode .dream-bg-img,
+body.privacy-mode .dream-bg-img,
+html.privacy-mode .dream-card img,
+body.privacy-mode .dream-card img {
+  filter: blur(18px) saturate(0.9) !important;
+  -webkit-filter: blur(18px) saturate(0.9) !important;
+  transform: scale(1.08) translateZ(0) !important;
+}
+
+html.privacy-mode .dream-card .dream-scrim,
+body.privacy-mode .dream-card .dream-scrim {
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
 }
 
 /* Main */
