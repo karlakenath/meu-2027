@@ -669,6 +669,14 @@
     }
   }
 
+  function scrollPageToTop() {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    const mainEl = document.querySelector('.app-main');
+    if (mainEl) mainEl.scrollTop = 0;
+  }
+
   function switchTab(tabName) {
     ui.activeTab = tabName;
     document.querySelectorAll('.nav-tab').forEach((btn) => {
@@ -681,6 +689,7 @@
       panel.classList.toggle('is-active', isTarget);
       panel.hidden = !isTarget;
     });
+    scrollPageToTop();
     renderHeader();
     if (tabName === 'hoje') {
       renderHoje();
@@ -737,12 +746,18 @@
       if (idx === ui.visionIndex) {
         card.classList.add('is-active');
         card.setAttribute('aria-current', 'true');
+        const img = card.querySelector('.dream-bg-img');
+        if (img && img.loading === 'lazy') img.loading = 'eager';
       } else {
         card.removeAttribute('aria-current');
         if (idx === prevIdx) {
           card.classList.add('is-prev');
+          const img = card.querySelector('.dream-bg-img');
+          if (img && img.loading === 'lazy') img.loading = 'eager';
         } else if (idx === nextIdx) {
           card.classList.add('is-next');
+          const img = card.querySelector('.dream-bg-img');
+          if (img && img.loading === 'lazy') img.loading = 'eager';
         } else {
           const forwardDist = (idx - ui.visionIndex + n) % n;
           card.classList.add(forwardDist <= n / 2 ? 'is-hidden-right' : 'is-hidden-left');
@@ -800,13 +815,21 @@
     const dreams = Array.isArray(state.dreams) && state.dreams.length ? state.dreams : createDefaultDreams();
     if (ui.visionIndex >= dreams.length) ui.visionIndex = 0;
 
+    const n = dreams.length;
+    const prevIdx = (ui.visionIndex - 1 + n) % n;
+    const nextIdx = (ui.visionIndex + 1) % n;
+
     board.innerHTML = dreams
       .map((dream, idx) => {
         const theme = /^grad-[1-6]$/.test(dream.theme) ? dream.theme : 'grad-1';
         const imgSrc = resolveDreamImage(dream);
+        const isPriority = idx === ui.visionIndex || idx === prevIdx || idx === nextIdx;
+        const imgAttrs = isPriority
+          ? 'decoding="async" loading="eager" fetchpriority="high"'
+          : 'decoding="async" loading="lazy" fetchpriority="low"';
         return `
           <div class="dream-card dream-${theme}" role="button" tabindex="0" data-dream-idx="${idx}" data-dream-id="${escapeHtml(dream.id)}" aria-label="${escapeHtml(dream.title)}">
-            ${imgSrc ? `<img class="dream-bg-img" src="${escapeHtml(imgSrc)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ''}
+            ${imgSrc ? `<img class="dream-bg-img" src="${escapeHtml(imgSrc)}" alt="" ${imgAttrs} onerror="this.style.display='none'">` : ''}
             <span class="dream-scrim" aria-hidden="true"></span>
             <button type="button" class="dream-edit-chip" data-edit-dream="${escapeHtml(dream.id)}" aria-label="Editar sonho: ${escapeHtml(dream.title)}">${EDIT_ICON}</button>
             <span class="dream-card-content">
@@ -837,8 +860,47 @@
     updateVisionDotsState();
   }
 
-  function renderHoje() {
-    renderVisionBoard();
+  function updateWeeklyProgressUI() {
+    const weekScore = countWeekChecks(ui.selectedDate);
+    const dayScore = countDayChecks(ui.selectedDate);
+    const weekPct = Math.round((weekScore / WEEKLY_TOTAL_SLOTS) * 100);
+
+    document.getElementById('week-score-current').textContent = String(weekScore);
+    document.getElementById('week-score-total').textContent = String(WEEKLY_TOTAL_SLOTS);
+    document.getElementById('day-score-value').textContent = dayScore + '/' + HABITS.length;
+    document.getElementById('day-score-badge').classList.toggle('is-full', dayScore === HABITS.length);
+
+    const barTrack = document.getElementById('week-progress-bar');
+    barTrack.setAttribute('aria-valuemax', String(WEEKLY_TOTAL_SLOTS));
+    barTrack.setAttribute('aria-valuenow', String(weekScore));
+    document.getElementById('week-bar-fill').style.width = clamp(weekPct, 0, 100) + '%';
+    document.getElementById('week-percent-label').textContent = weekPct + '%';
+
+    const statusEl = document.getElementById('week-goal-status');
+    if (weekScore >= WEEKLY_GOAL_COUNT) {
+      statusEl.textContent = 'Meta semanal batida (' + weekScore + '/' + WEEKLY_GOAL_COUNT + ')! 🎉✨ Você está construindo o seu futuro 🚀';
+      statusEl.classList.add('is-goal-hit');
+    } else {
+      const remaining = WEEKLY_GOAL_COUNT - weekScore;
+      statusEl.textContent = 'Faltam ' + remaining + ' para a meta semanal! ✨ Você está construindo o seu futuro 🚀';
+      statusEl.classList.remove('is-goal-hit');
+    }
+  }
+
+  function updateSelectedDayDotsUI() {
+    const pill = document.querySelector('#week-strip [data-select-date="' + ui.selectedDate + '"]');
+    if (!pill) return;
+    const dotsWrap = pill.querySelector('.day-pill-dots');
+    if (!dotsWrap) return;
+    const log = getDayLog(ui.selectedDate);
+    dotsWrap.innerHTML = HABITS.map((h) => `<span class="day-dot${log[h.id] ? ' is-done' : ''}"></span>`).join('');
+  }
+
+  function renderHoje(options) {
+    const board = document.getElementById('vision-board');
+    if ((options && options.rebuildVision) || !board || !board.children.length) {
+      renderVisionBoard();
+    }
     const todayKey = toDateKey(new Date());
     const weekDates = getWeekDates(ui.selectedDate);
 
@@ -872,30 +934,7 @@
     }
 
     // Weekly Progress Card
-    const weekScore = countWeekChecks(ui.selectedDate);
-    const dayScore = countDayChecks(ui.selectedDate);
-    const weekPct = Math.round((weekScore / WEEKLY_TOTAL_SLOTS) * 100);
-
-    document.getElementById('week-score-current').textContent = String(weekScore);
-    document.getElementById('week-score-total').textContent = String(WEEKLY_TOTAL_SLOTS);
-    document.getElementById('day-score-value').textContent = dayScore + '/' + HABITS.length;
-    document.getElementById('day-score-badge').classList.toggle('is-full', dayScore === HABITS.length);
-
-    const barTrack = document.getElementById('week-progress-bar');
-    barTrack.setAttribute('aria-valuemax', String(WEEKLY_TOTAL_SLOTS));
-    barTrack.setAttribute('aria-valuenow', String(weekScore));
-    document.getElementById('week-bar-fill').style.width = clamp(weekPct, 0, 100) + '%';
-    document.getElementById('week-percent-label').textContent = weekPct + '%';
-
-    const statusEl = document.getElementById('week-goal-status');
-    if (weekScore >= WEEKLY_GOAL_COUNT) {
-      statusEl.textContent = 'Meta semanal batida (' + weekScore + '/' + WEEKLY_GOAL_COUNT + ')! 🎉✨ Você está construindo o seu futuro 🚀';
-      statusEl.classList.add('is-goal-hit');
-    } else {
-      const remaining = WEEKLY_GOAL_COUNT - weekScore;
-      statusEl.textContent = 'Faltam ' + remaining + ' para a meta semanal! ✨ Você está construindo o seu futuro 🚀';
-      statusEl.classList.remove('is-goal-hit');
-    }
+    updateWeeklyProgressUI();
 
     // 6 Daily Checkboxes (2-column colorful grid)
     const dayLog = getDayLog(ui.selectedDate);
@@ -1476,7 +1515,7 @@
         state = normalizeState(parsed);
         saveState();
         applyTheme();
-        renderAll();
+        renderAll({ rebuildVision: true });
         renderBackupSummary();
         closeModal('modal-backup');
         showToast('Backup importado com sucesso!');
@@ -1488,9 +1527,9 @@
     reader.readAsText(file, 'utf-8');
   }
 
-  function renderAll() {
+  function renderAll(options) {
     renderHeader();
-    renderHoje();
+    renderHoje(options);
     renderMetas();
     renderRevisao();
   }
@@ -1552,7 +1591,7 @@
       renderHoje();
     });
 
-    // Daily habits toggle
+    // Daily habits toggle (surgical DOM update — does not rebuild carousel or lists)
     document.getElementById('habits-list').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-habit-id]');
       if (!btn) return;
@@ -1560,9 +1599,14 @@
       if (!state.dailyLogs[ui.selectedDate]) {
         state.dailyLogs[ui.selectedDate] = {};
       }
-      state.dailyLogs[ui.selectedDate][habitId] = !state.dailyLogs[ui.selectedDate][habitId];
+      const nextChecked = !state.dailyLogs[ui.selectedDate][habitId];
+      state.dailyLogs[ui.selectedDate][habitId] = nextChecked;
       saveState();
-      renderHoje();
+
+      btn.classList.toggle('is-checked', nextChecked);
+      btn.setAttribute('aria-pressed', nextChecked ? 'true' : 'false');
+      updateWeeklyProgressUI();
+      updateSelectedDayDotsUI();
     });
 
     // Vision Board 3D — swipe, clique no card lateral ou editar, dots e pausa de autoplay
@@ -2169,7 +2213,7 @@
       ui.editingReviewWeekKey = null;
       saveState();
       applyTheme();
-      renderAll();
+      renderAll({ rebuildVision: true });
       renderBackupSummary();
       btn.textContent = 'Restaurar dados iniciais';
       closeModal('modal-backup');
