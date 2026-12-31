@@ -1,13 +1,13 @@
 'use strict';
 
-const CACHE_NAME = 'meu2027-v13';
+const CACHE_NAME = 'meu2027-v14';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
-  './manifest.json',
-  './icon.png'
+  './manifest.json?v=2',
+  './icon.png?v=2'
 ];
 
 self.addEventListener('install', (event) => {
