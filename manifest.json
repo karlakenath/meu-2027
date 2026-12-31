@@ -11,9 +11,8 @@
   "theme_color": "#FFFBF5",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icon.png",
+      "sizes": "512x512",
       "purpose": "any maskable"
     }
   ]
