@@ -324,6 +324,61 @@ html[data-theme="dark"] .backup-pill-btn {
   background: rgba(255, 107, 107, 0.14);
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.privacy-pill-btn {
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(139, 92, 246, 0.24);
+  color: var(--text-muted);
+  box-shadow: 0 3px 10px rgba(139, 92, 246, 0.06);
+}
+
+html[data-theme="dark"] .privacy-pill-btn {
+  background: rgba(167, 139, 250, 0.12);
+  border-color: rgba(167, 139, 250, 0.24);
+  color: var(--text-muted);
+}
+
+.privacy-pill-btn.is-active {
+  background: var(--lavender);
+  border-color: var(--lavender);
+  color: #FFFFFF;
+}
+
+/* Modo Privacidade (borra apenas textos pessoais, mantendo layout/cores/barras) */
+html.privacy-mode .dream-title,
+html.privacy-mode .dream-phrase,
+html.privacy-mode #ideas-list .row-title,
+html.privacy-mode .goal-title,
+html.privacy-mode .goal-metric-value,
+html.privacy-mode .goal-metric-note,
+html.privacy-mode .substep-text,
+html.privacy-mode #rev-stuck,
+html.privacy-mode #rev-content,
+html.privacy-mode #rev-ads,
+html.privacy-mode #rev-faith,
+html.privacy-mode #rev-income,
+html.privacy-mode #rev-expense,
+html.privacy-mode #rev-reserve,
+html.privacy-mode #rev-finance-note,
+html.privacy-mode #rev-balance-value,
+html.privacy-mode #review-reserve-pill,
+html.privacy-mode .history-qa .qa-a,
+html.privacy-mode .history-badges .badge-accent,
+html.privacy-mode .history-badges .badge-rose {
+  filter: blur(8px);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 /* Main */
 .app-main {
   padding: 14px 16px 24px;

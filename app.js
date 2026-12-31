@@ -565,6 +565,7 @@
     visionResumeTimer: null,
     visionScrollTimer: null,
     visionPaused: false,
+    privacyMode: false,
     resetArmed: false,
     resetTimer: null
   };
@@ -1541,6 +1542,19 @@
     // Bottom Navigation
     document.querySelectorAll('.nav-tab').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Header Privacy Mode button (in-memory only, never locked in localStorage)
+    document.getElementById('btn-toggle-privacy').addEventListener('click', () => {
+      ui.privacyMode = !ui.privacyMode;
+      document.documentElement.classList.toggle('privacy-mode', ui.privacyMode);
+      const btn = document.getElementById('btn-toggle-privacy');
+      btn.classList.toggle('is-active', ui.privacyMode);
+      btn.setAttribute('aria-pressed', ui.privacyMode ? 'true' : 'false');
+      btn.setAttribute('aria-label', ui.privacyMode ? 'Desativar modo privacidade' : 'Ativar modo privacidade');
+      document.getElementById('icon-eye-open').classList.toggle('hidden', ui.privacyMode);
+      document.getElementById('icon-eye-off').classList.toggle('hidden', !ui.privacyMode);
+      showToast(ui.privacyMode ? 'Modo privacidade ativado' : 'Modo privacidade desativado');
     });
 
     // Header Backup button
