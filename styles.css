@@ -356,17 +356,22 @@ html[data-theme="dark"] .privacy-pill-btn {
 /* Modo Privacidade (borra textos pessoais e fotos do carrossel, mantendo layout/cores/barras) */
 html.privacy-mode .dream-title,
 html.privacy-mode .dream-phrase,
+html.privacy-mode .weekly-focus-text,
+html.privacy-mode .weekly-focus-input,
 html.privacy-mode .habit-title,
 html.privacy-mode .habit-desc,
 html.privacy-mode .habit-examples,
 html.privacy-mode .habit-example-item,
 html.privacy-mode #ideas-list .row-title,
+html.privacy-mode .monthly-goal-text,
+html.privacy-mode .monthly-goal-input,
 html.privacy-mode .goal-title,
 html.privacy-mode .goal-habit-link,
 html.privacy-mode .goal-live-sync,
 html.privacy-mode .goal-metric-value,
 html.privacy-mode .goal-metric-note,
 html.privacy-mode .substep-text,
+html.privacy-mode .substep-target-month,
 html.privacy-mode #rev-stuck,
 html.privacy-mode #rev-content,
 html.privacy-mode #rev-ads,
@@ -382,17 +387,22 @@ html.privacy-mode .history-badges .badge-accent,
 html.privacy-mode .history-badges .badge-rose,
 body.privacy-mode .dream-title,
 body.privacy-mode .dream-phrase,
+body.privacy-mode .weekly-focus-text,
+body.privacy-mode .weekly-focus-input,
 body.privacy-mode .habit-title,
 body.privacy-mode .habit-desc,
 body.privacy-mode .habit-examples,
 body.privacy-mode .habit-example-item,
 body.privacy-mode #ideas-list .row-title,
+body.privacy-mode .monthly-goal-text,
+body.privacy-mode .monthly-goal-input,
 body.privacy-mode .goal-title,
 body.privacy-mode .goal-habit-link,
 body.privacy-mode .goal-live-sync,
 body.privacy-mode .goal-metric-value,
 body.privacy-mode .goal-metric-note,
-body.privacy-mode .substep-text {
+body.privacy-mode .substep-text,
+body.privacy-mode .substep-target-month {
   filter: blur(8px) !important;
   -webkit-filter: blur(8px) !important;
   user-select: none !important;
@@ -1008,6 +1018,121 @@ html[data-theme="dark"] .vision-hint-pill {
   font-variant-numeric: tabular-nums;
 }
 
+/* Weekly Focus (Prioridade desta semana) */
+.weekly-focus-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
+.weekly-focus-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.weekly-focus-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.weekly-focus-count {
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.weekly-focus-action {
+  font-size: 12px;
+  padding: 2px 4px;
+}
+
+.weekly-focus-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weekly-focus-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  text-align: left;
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.weekly-focus-item .check-box {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+}
+
+.weekly-focus-item.is-checked .check-box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.weekly-focus-item.is-checked .check-box svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.weekly-focus-text {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.weekly-focus-item.is-checked .weekly-focus-text {
+  color: var(--text-soft);
+  text-decoration: line-through;
+}
+
+.weekly-focus-empty {
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: var(--bg);
+  border: 1px dashed var(--border-strong);
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.weekly-focus-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weekly-focus-input {
+  min-height: 40px !important;
+  padding: 8px 11px !important;
+  font-size: 14px !important;
+  border-radius: 10px !important;
+}
+
+.weekly-focus-save-btn {
+  min-height: 40px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
 /* Section Headers */
 .section-header {
   display: flex;
@@ -1568,6 +1693,144 @@ html[data-theme="dark"] .habit-examples {
   margin-bottom: 14px;
 }
 
+/* Monthly Milestones (Meta do Mês) */
+.monthly-goals-card {
+  margin-bottom: 14px;
+  padding: 15px 15px 14px;
+}
+
+.monthly-goals-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.monthly-goals-title {
+  margin: 2px 0 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.monthly-goals-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.monthly-nav-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+.monthly-nav-btn:active {
+  transform: scale(0.92);
+}
+
+.monthly-goals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.monthly-goal-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 8px 10px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.monthly-goal-toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  text-align: left;
+}
+
+.monthly-goal-row .check-box {
+  width: 21px;
+  height: 21px;
+  border-radius: 7px;
+  margin-top: 2px;
+}
+
+.monthly-goal-row.is-checked .check-box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.monthly-goal-row.is-checked .check-box svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.monthly-goal-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.monthly-area-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+
+.monthly-goal-text {
+  font-size: 13px;
+  line-height: 1.32;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.monthly-goal-row.is-checked .monthly-goal-text {
+  color: var(--text-soft);
+  text-decoration: line-through;
+}
+
+.monthly-goal-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+}
+
+.monthly-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.monthly-goal-input {
+  flex: 1;
+  min-height: 38px !important;
+  padding: 6px 10px !important;
+  font-size: 14px !important;
+  border-radius: 10px !important;
+}
+
 .goals-summary-top {
   display: flex;
   align-items: flex-end;
@@ -1857,11 +2120,26 @@ input[type="range"].goal-range::-moz-range-thumb {
   border-radius: 7px;
 }
 
+.substep-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
 .substep-text {
   font-size: 13px;
   line-height: 1.35;
   color: var(--text);
   word-break: break-word;
+}
+
+.substep-target-month {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-soft);
+  line-height: 1.2;
 }
 
 .substep-row.is-checked .substep-text {
@@ -1873,25 +2151,26 @@ input[type="range"].goal-range::-moz-range-thumb {
   display: flex;
   gap: 6px;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .add-substep-form select {
-  width: 68px;
-  min-height: 42px;
-  padding: 0 8px;
-  font-size: 13px;
+  width: 64px;
+  min-height: 40px;
+  padding: 0 7px;
+  font-size: 12.5px;
   flex-shrink: 0;
 }
 
 .add-substep-form input {
-  flex: 1;
-  min-height: 42px;
+  flex: 1 1 140px;
+  min-height: 40px;
   padding: 8px 11px;
   font-size: 14px;
 }
 
 .add-substep-btn {
-  min-height: 42px;
+  min-height: 40px;
   padding: 0 14px;
   border-radius: 11px;
   background: var(--accent);

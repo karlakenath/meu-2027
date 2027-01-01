@@ -104,8 +104,53 @@
   };
 
   const QUARTER_ORDER = { T1: 1, T2: 2, T3: 3, T4: 4 };
+  const QUARTER_DEFAULT_MONTH = { T1: 'Jan', T2: 'Abr', T3: 'Jul', T4: 'Out' };
   const DAY_SHORT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
   const MONTH_SHORT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const MONTH_LABELS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+  const MONTH_FULL = [
+    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+  ];
+
+  const MONTHLY_AREAS = [
+    {
+      id: 'corpo',
+      emoji: '👟',
+      label: 'Corpo',
+      defaultText: 'Fechar 16 treinos no mês e manter água + proteína'
+    },
+    {
+      id: 'audiencia',
+      emoji: '📱',
+      label: 'Audiência',
+      defaultText: 'Publicar 12+ Reels e crescer +1.400 seguidores'
+    },
+    {
+      id: 'trafego',
+      emoji: '🎯',
+      label: 'Tráfego Pago',
+      defaultText: 'Concluir módulo de Meta Ads e analisar 4 campanhas'
+    },
+    {
+      id: 'caixa',
+      emoji: '💰',
+      label: 'Caixa',
+      defaultText: 'Aportar +€ 1.000 na reserva e evitar compras por impulso'
+    },
+    {
+      id: 'portugal',
+      emoji: '🇵🇹',
+      label: 'Portugal',
+      defaultText: 'Destravar 1 pendência de docs, lar, escola do Killian ou trabalho'
+    },
+    {
+      id: 'fe',
+      emoji: '🙏',
+      label: 'Fé',
+      defaultText: 'Manter devocional e gratidão em 25+ dias do mês'
+    }
+  ];
 
   const CHECK_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
   const CHECK_ICON_SM = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
@@ -123,6 +168,28 @@
   function toDateKey(date) {
     const d = date instanceof Date ? date : new Date(date);
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  function toMonthKey(date) {
+    const d = date instanceof Date ? date : new Date(date);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+  }
+
+  function shiftMonthKey(monthKey, delta) {
+    const parts = String(monthKey || '').split('-').map(Number);
+    const now = new Date();
+    const year = parts.length === 2 && !Number.isNaN(parts[0]) ? parts[0] : now.getFullYear();
+    const month = parts.length === 2 && !Number.isNaN(parts[1]) ? parts[1] - 1 : now.getMonth();
+    const d = new Date(year, month + delta, 1);
+    return toMonthKey(d);
+  }
+
+  function formatMonthKeyLabel(monthKey) {
+    const parts = String(monthKey || '').split('-').map(Number);
+    const now = new Date();
+    const year = parts.length === 2 && !Number.isNaN(parts[0]) ? parts[0] : now.getFullYear();
+    const monthIdx = parts.length === 2 && !Number.isNaN(parts[1]) ? clamp(parts[1] - 1, 0, 11) : now.getMonth();
+    return MONTH_FULL[monthIdx] + ' ' + year;
   }
 
   function parseDateKey(dateKey) {
@@ -248,11 +315,11 @@
       progress: 0,
       metric: null,
       substeps: [
-        { id: 'sp_fe_1', quarter: 'T1', text: 'Passo 1: Definir horário fixo (ex.: ao acordar) e plano simples de leitura bíblica/devocional', done: false },
-        { id: 'sp_fe_2', quarter: 'T1', text: 'Passo 2: Manter 10 min diários de oração, leitura e 3 motivos de gratidão por 30 dias', done: false },
-        { id: 'sp_fe_3', quarter: 'T2', text: 'Passo 3: Registrar respostas de oração e aprendizados espirituais no caderno ou na Revisão', done: false },
-        { id: 'sp_fe_4', quarter: 'T3', text: 'Passo 4: Integrar fé e paz nas decisões práticas da rotina em Portugal', done: false },
-        { id: 'sp_fe_5', quarter: 'T4', text: 'Passo 5: Fechar o ano com a caminhada espiritual firme e constante', done: false }
+        { id: 'sp_fe_1', quarter: 'T1', targetMonth: 'Jan', text: 'Passo 1: Definir horário fixo (ex.: ao acordar) e plano simples de leitura bíblica/devocional', done: false },
+        { id: 'sp_fe_2', quarter: 'T1', targetMonth: 'Fev', text: 'Passo 2: Manter 10 min diários de oração, leitura e 3 motivos de gratidão por 30 dias', done: false },
+        { id: 'sp_fe_3', quarter: 'T2', targetMonth: 'Abr', text: 'Passo 3: Registrar respostas de oração e aprendizados espirituais no caderno ou na Revisão', done: false },
+        { id: 'sp_fe_4', quarter: 'T3', targetMonth: 'Jul', text: 'Passo 4: Integrar fé e paz nas decisões práticas da rotina em Portugal', done: false },
+        { id: 'sp_fe_5', quarter: 'T4', targetMonth: 'Nov', text: 'Passo 5: Fechar o ano com a caminhada espiritual firme e constante', done: false }
       ]
     };
   }
@@ -269,10 +336,10 @@
         progress: 0,
         metric: null,
         substeps: [
-          { id: 'sp_pt_1', quarter: 'T1', text: 'Passo 1: Documentação e legalização (NIF, NISS, saúde, residência/AIMA, conta bancária)', done: false },
-          { id: 'sp_pt_2', quarter: 'T1', text: 'Passo 2: Moradia e lar (casa organizada, despesas fixas no controle, conforto básico)', done: false },
-          { id: 'sp_pt_3', quarter: 'T2', text: 'Passo 3: Escola e adaptação do Killian (matrícula, material, rotina e bem-estar)', done: false },
-          { id: 'sp_pt_4', quarter: 'T2', text: 'Passo 4: Trabalho e independência (organizar rotina remota, clientes e metas de receita)', done: false }
+          { id: 'sp_pt_1', quarter: 'T1', targetMonth: 'Jan', text: 'Passo 1: Documentação e legalização (NIF, NISS, saúde, residência/AIMA, conta bancária)', done: false },
+          { id: 'sp_pt_2', quarter: 'T1', targetMonth: 'Fev', text: 'Passo 2: Moradia e lar (casa organizada, despesas fixas no controle, conforto básico)', done: false },
+          { id: 'sp_pt_3', quarter: 'T2', targetMonth: 'Abr', text: 'Passo 3: Escola e adaptação do Killian (matrícula, material, rotina e bem-estar)', done: false },
+          { id: 'sp_pt_4', quarter: 'T2', targetMonth: 'Mai', text: 'Passo 4: Trabalho e independência (organizar rotina remota, clientes e metas de receita)', done: false }
         ]
       },
       {
@@ -289,10 +356,10 @@
           note: 'Meta mensal: +1.400'
         },
         substeps: [
-          { id: 'sp_ig_1', quarter: 'T1', text: 'Passo 1: Definir 3 pilares de conteúdo (vida em Portugal, rotina e bastidores) e chegar a 7.400 seguidores', done: false },
-          { id: 'sp_ig_2', quarter: 'T2', text: 'Passo 2: Publicar 4+ Reels/semana analisando ganchos e salvamentos até 11.600 seguidores', done: false },
-          { id: 'sp_ig_3', quarter: 'T3', text: 'Passo 3: Fortalecer Stories/DM e fechar primeiras parcerias chegando a 15.800 seguidores', done: false },
-          { id: 'sp_ig_4', quarter: 'T4', text: 'Passo 4: Escalar formatos campeões e consolidar 20.000 seguidores engajados', done: false }
+          { id: 'sp_ig_1', quarter: 'T1', targetMonth: 'Mar', text: 'Passo 1: Definir 3 pilares de conteúdo (vida em Portugal, rotina e bastidores) e chegar a 7.400 seguidores', done: false },
+          { id: 'sp_ig_2', quarter: 'T2', targetMonth: 'Jun', text: 'Passo 2: Publicar 4+ Reels/semana analisando ganchos e salvamentos até 11.600 seguidores', done: false },
+          { id: 'sp_ig_3', quarter: 'T3', targetMonth: 'Set', text: 'Passo 3: Fortalecer Stories/DM e fechar primeiras parcerias chegando a 15.800 seguidores', done: false },
+          { id: 'sp_ig_4', quarter: 'T4', targetMonth: 'Dez', text: 'Passo 4: Escalar formatos campeões e consolidar 20.000 seguidores engajados', done: false }
         ]
       },
       {
@@ -304,10 +371,10 @@
         progress: 0,
         metric: null,
         substeps: [
-          { id: 'sp_tr_1', quarter: 'T1', text: 'Passo 1: Dominar fundamentos, estrutura de conta, Pixel/API e primeiras campanhas no Meta Ads', done: false },
-          { id: 'sp_tr_2', quarter: 'T2', text: 'Passo 2: Rodar testes práticos de criativos e públicos acompanhando CTR, CPC e custo por lead', done: false },
-          { id: 'sp_tr_3', quarter: 'T3', text: 'Passo 3: Otimizar campanhas e escalar resultados com orçamento controlado', done: false },
-          { id: 'sp_tr_4', quarter: 'T4', text: 'Passo 4: Gerar ROI consistente em projetos próprios ou carteira de clientes', done: false }
+          { id: 'sp_tr_1', quarter: 'T1', targetMonth: 'Mar', text: 'Passo 1: Dominar fundamentos, estrutura de conta, Pixel/API e primeiras campanhas no Meta Ads', done: false },
+          { id: 'sp_tr_2', quarter: 'T2', targetMonth: 'Jun', text: 'Passo 2: Rodar testes práticos de criativos e públicos acompanhando CTR, CPC e custo por lead', done: false },
+          { id: 'sp_tr_3', quarter: 'T3', targetMonth: 'Set', text: 'Passo 3: Otimizar campanhas e escalar resultados com orçamento controlado', done: false },
+          { id: 'sp_tr_4', quarter: 'T4', targetMonth: 'Dez', text: 'Passo 4: Gerar ROI consistente em projetos próprios ou carteira de clientes', done: false }
         ]
       },
       {
@@ -324,10 +391,10 @@
           note: 'Receita independente (edite sua meta em €/mês)'
         },
         substeps: [
-          { id: 'sp_rc_1', quarter: 'T1', text: 'Passo 1: Definir oferta independente (serviço/gestão/produto) e meta mensal exata em €', done: false },
-          { id: 'sp_rc_2', quarter: 'T2', text: 'Passo 2: Fechar os primeiros clientes próprios ou vendas recorrentes validando a entrega', done: false },
-          { id: 'sp_rc_3', quarter: 'T3', text: 'Passo 3: Atingir receita mensal estável e reduzir gradualmente horas no atendimento de leads', done: false },
-          { id: 'sp_rc_4', quarter: 'T4', text: 'Passo 4: Concluir a transição com autonomia total de agenda e renda em €/mês', done: false }
+          { id: 'sp_rc_1', quarter: 'T1', targetMonth: 'Mar', text: 'Passo 1: Definir oferta independente (serviço/gestão/produto) e meta mensal exata em €', done: false },
+          { id: 'sp_rc_2', quarter: 'T2', targetMonth: 'Jun', text: 'Passo 2: Fechar os primeiros clientes próprios ou vendas recorrentes validando a entrega', done: false },
+          { id: 'sp_rc_3', quarter: 'T3', targetMonth: 'Set', text: 'Passo 3: Atingir receita mensal estável e reduzir gradualmente horas no atendimento de leads', done: false },
+          { id: 'sp_rc_4', quarter: 'T4', targetMonth: 'Dez', text: 'Passo 4: Concluir a transição com autonomia total de agenda e renda em €/mês', done: false }
         ]
       },
       {
@@ -345,10 +412,10 @@
           note: 'Meta: +€ 1.000/mês em média'
         },
         substeps: [
-          { id: 'sp_rs_1', quarter: 'T1', text: 'Passo 1: Mapear gastos fixos em € e separar aporte mensal automático até chegar a € 11.000', done: false },
-          { id: 'sp_rs_2', quarter: 'T2', text: 'Passo 2: Revisar despesas todo domingo e cortar excessos até bater € 14.000', done: false },
-          { id: 'sp_rs_3', quarter: 'T3', text: 'Passo 3: Direcionar parte das novas receitas para a reserva até alcançar € 17.000', done: false },
-          { id: 'sp_rs_4', quarter: 'T4', text: 'Passo 4: Consolidar a reserva de € 20.000 com segurança e tranquilidade', done: false }
+          { id: 'sp_rs_1', quarter: 'T1', targetMonth: 'Mar', text: 'Passo 1: Mapear gastos fixos em € e separar aporte mensal automático até chegar a € 11.000', done: false },
+          { id: 'sp_rs_2', quarter: 'T2', targetMonth: 'Jun', text: 'Passo 2: Revisar despesas todo domingo e cortar excessos até bater € 14.000', done: false },
+          { id: 'sp_rs_3', quarter: 'T3', targetMonth: 'Set', text: 'Passo 3: Direcionar parte das novas receitas para a reserva até alcançar € 17.000', done: false },
+          { id: 'sp_rs_4', quarter: 'T4', targetMonth: 'Dez', text: 'Passo 4: Consolidar a reserva de € 20.000 com segurança e tranquilidade', done: false }
         ]
       },
       {
@@ -366,10 +433,10 @@
           note: 'Meta: 65 kg · 4 treinos/semana'
         },
         substeps: [
-          { id: 'sp_cp_1', quarter: 'T1', text: 'Passo 1: Encaixar 4 treinos/semana na agenda e bater a meta diária de água + proteína', done: false },
-          { id: 'sp_cp_2', quarter: 'T2', text: 'Passo 2: Acompanhar peso e medidas quinzenalmente ajustando alimentação sem extremismos', done: false },
-          { id: 'sp_cp_3', quarter: 'T3', text: 'Passo 3: Aumentar progressão de cargas/intensidade mantendo 4 treinos fixos', done: false },
-          { id: 'sp_cp_4', quarter: 'T4', text: 'Passo 4: Atingir e sustentar os 65 kg com energia, disposição e rotina leve', done: false }
+          { id: 'sp_cp_1', quarter: 'T1', targetMonth: 'Mar', text: 'Passo 1: Encaixar 4 treinos/semana na agenda e bater a meta diária de água + proteína', done: false },
+          { id: 'sp_cp_2', quarter: 'T2', targetMonth: 'Jun', text: 'Passo 2: Acompanhar peso e medidas quinzenalmente ajustando alimentação sem extremismos', done: false },
+          { id: 'sp_cp_3', quarter: 'T3', targetMonth: 'Set', text: 'Passo 3: Aumentar progressão de cargas/intensidade mantendo 4 treinos fixos', done: false },
+          { id: 'sp_cp_4', quarter: 'T4', targetMonth: 'Dez', text: 'Passo 4: Atingir e sustentar os 65 kg com energia, disposição e rotina leve', done: false }
         ]
       },
       {
@@ -386,11 +453,11 @@
           note: 'Marque cada destino concluído'
         },
         substeps: [
-          { id: 'sp_vg_1', quarter: 'T1', text: 'Passo 1: Listar 5 destinos na Europa e definir orçamento + janela de viagem para o País 1', done: false },
-          { id: 'sp_vg_2', quarter: 'T2', text: 'Passo 2: Planejar e realizar a viagem ao País 2 com custos dentro do orçamento', done: false },
-          { id: 'sp_vg_3', quarter: 'T3', text: 'Passo 3: Planejar e realizar a viagem ao País 3', done: false },
-          { id: 'sp_vg_4', quarter: 'T3', text: 'Passo 4: Planejar e realizar a viagem ao País 4', done: false },
-          { id: 'sp_vg_5', quarter: 'T4', text: 'Passo 5: Concluir a viagem ao País 5 celebrando o ano', done: false }
+          { id: 'sp_vg_1', quarter: 'T1', targetMonth: 'Mar', text: 'Passo 1: Listar 5 destinos na Europa e definir orçamento + janela de viagem para o País 1', done: false },
+          { id: 'sp_vg_2', quarter: 'T2', targetMonth: 'Jun', text: 'Passo 2: Planejar e realizar a viagem ao País 2 com custos dentro do orçamento', done: false },
+          { id: 'sp_vg_3', quarter: 'T3', targetMonth: 'Jul', text: 'Passo 3: Planejar e realizar a viagem ao País 3', done: false },
+          { id: 'sp_vg_4', quarter: 'T3', targetMonth: 'Set', text: 'Passo 4: Planejar e realizar a viagem ao País 4', done: false },
+          { id: 'sp_vg_5', quarter: 'T4', targetMonth: 'Nov', text: 'Passo 5: Concluir a viagem ao País 5 celebrando o ano', done: false }
         ]
       }
     ];
@@ -491,10 +558,13 @@
       migrations: {
         faithV1: true,
         dreamEmojisV1: true,
-        clarityV1: true
+        clarityV1: true,
+        milestonesV1: true
       },
       dreams: createDefaultDreams(),
       dailyLogs: {},
+      weeklyFocus: {},
+      monthlyGoals: {},
       expenses: [],
       ideas: [],
       goals: createDefaultGoals(),
@@ -599,6 +669,27 @@
       });
     }
 
+    const alreadyMigratedMilestones = Boolean(data.migrations && data.migrations.milestonesV1);
+    if (!alreadyMigratedMilestones) {
+      const defaultMonthBySubId = {};
+      createDefaultGoals().forEach((g) => {
+        (g.substeps || []).forEach((s) => {
+          if (s && s.id && s.targetMonth) defaultMonthBySubId[s.id] = s.targetMonth;
+        });
+      });
+      goals = goals.map((g) => {
+        const subs = Array.isArray(g.substeps) ? g.substeps : [];
+        return {
+          ...g,
+          substeps: subs.map((s) => {
+            if (!s || s.targetMonth) return s;
+            const inferred = defaultMonthBySubId[s.id] || QUARTER_DEFAULT_MONTH[s.quarter] || 'Jan';
+            return { ...s, targetMonth: inferred };
+          })
+        };
+      });
+    }
+
     return {
       version: 2,
       settings: {
@@ -608,10 +699,13 @@
       migrations: {
         faithV1: true,
         dreamEmojisV1: true,
-        clarityV1: true
+        clarityV1: true,
+        milestonesV1: true
       },
       dreams,
       dailyLogs: data.dailyLogs && typeof data.dailyLogs === 'object' ? data.dailyLogs : {},
+      weeklyFocus: data.weeklyFocus && typeof data.weeklyFocus === 'object' ? data.weeklyFocus : {},
+      monthlyGoals: data.monthlyGoals && typeof data.monthlyGoals === 'object' ? data.monthlyGoals : {},
       expenses: Array.isArray(data.expenses) ? data.expenses : [],
       ideas: Array.isArray(data.ideas) ? data.ideas : [],
       goals,
@@ -634,8 +728,11 @@
   let ui = {
     activeTab: 'hoje',
     selectedDate: toDateKey(new Date()),
+    selectedMonthKey: toMonthKey(new Date()),
     ideaFilter: 'todas',
     quarterFilter: 'todos',
+    editingWeeklyFocus: false,
+    editingMonthlyAreaId: null,
     expandedHabits: new Set(),
     expandedGoals: new Set(),
     editingMetricGoalId: null,
@@ -970,6 +1067,76 @@
     }
   }
 
+  function getWeeklyFocus(weekStartKey) {
+    const items = state.weeklyFocus && Array.isArray(state.weeklyFocus[weekStartKey])
+      ? state.weeklyFocus[weekStartKey]
+      : [];
+    return items.slice(0, 3);
+  }
+
+  function getMonthlyGoals(monthKey) {
+    const saved = state.monthlyGoals && typeof state.monthlyGoals[monthKey] === 'object'
+      ? state.monthlyGoals[monthKey]
+      : {};
+    return MONTHLY_AREAS.map((area) => {
+      const entry = saved[area.id];
+      return {
+        id: area.id,
+        emoji: area.emoji,
+        label: area.label,
+        text: entry && typeof entry.text === 'string' && entry.text.trim()
+          ? entry.text.trim()
+          : area.defaultText,
+        done: Boolean(entry && entry.done)
+      };
+    });
+  }
+
+  function renderWeeklyFocus() {
+    const box = document.getElementById('weekly-focus-box');
+    if (!box) return;
+    const weekStartKey = getWeekStartKey(ui.selectedDate);
+    const items = getWeeklyFocus(weekStartKey);
+
+    if (ui.editingWeeklyFocus) {
+      const v0 = items[0] ? items[0].text : '';
+      const v1 = items[1] ? items[1].text : '';
+      const v2 = items[2] ? items[2].text : '';
+      box.innerHTML = `
+        <div class="weekly-focus-head">
+          <span class="weekly-focus-title">🎯 Prioridade desta semana</span>
+          <button type="button" class="text-btn weekly-focus-action" data-cancel-weekly-focus>Cancelar</button>
+        </div>
+        <form class="weekly-focus-form" data-weekly-focus-form>
+          <input type="text" class="weekly-focus-input" name="item0" maxlength="80" value="${escapeHtml(v0)}" placeholder="Micro-alvo 1 (ex.: Resolver NIF)">
+          <input type="text" class="weekly-focus-input" name="item1" maxlength="80" value="${escapeHtml(v1)}" placeholder="Micro-alvo 2 (ex.: Gravar 3 Reels)">
+          <input type="text" class="weekly-focus-input" name="item2" maxlength="80" value="${escapeHtml(v2)}" placeholder="Micro-alvo 3 (ex.: Treinar 4x)">
+          <button type="submit" class="weekly-focus-save-btn">Salvar prioridades</button>
+        </form>
+      `;
+      return;
+    }
+
+    const doneCount = items.filter((i) => i.done).length;
+    box.innerHTML = `
+      <div class="weekly-focus-head">
+        <span class="weekly-focus-title">🎯 Prioridade desta semana${items.length ? ` <span class="weekly-focus-count">(${doneCount}/${items.length})</span>` : ''}</span>
+        <button type="button" class="text-btn weekly-focus-action" data-edit-weekly-focus>${items.length ? 'Editar' : '+ Definir'}</button>
+      </div>
+      ${items.length
+        ? `<div class="weekly-focus-list">
+            ${items.map((item) => `
+              <button type="button" class="weekly-focus-item${item.done ? ' is-checked' : ''}" data-toggle-weekly-focus="${escapeHtml(item.id)}" aria-pressed="${item.done ? 'true' : 'false'}">
+                <span class="check-box" aria-hidden="true">${CHECK_ICON_SM}</span>
+                <span class="weekly-focus-text">${escapeHtml(item.text)}</span>
+              </button>
+            `).join('')}
+          </div>`
+        : `<button type="button" class="weekly-focus-empty" data-edit-weekly-focus>Defina 1 a 3 micro-alvos (ex.: Resolver NIF, Gravar 3 Reels, Treinar 4x)</button>`
+      }
+    `;
+  }
+
   function updateSelectedDayDotsUI() {
     const pill = document.querySelector('#week-strip [data-select-date="' + ui.selectedDate + '"]');
     if (!pill) return;
@@ -1016,8 +1183,9 @@
       goTodayBtn.classList.remove('hidden');
     }
 
-    // Weekly Progress Card
+    // Weekly Progress Card & Weekly Focus
     updateWeeklyProgressUI();
+    renderWeeklyFocus();
 
     // 6 Daily Checkboxes (2-column colorful grid with quick "?" examples)
     const dayLog = getDayLog(ui.selectedDate);
@@ -1141,7 +1309,63 @@
     });
   }
 
+  function renderMonthlyGoals() {
+    const card = document.getElementById('monthly-goals-card');
+    if (!card) return;
+    const monthKey = ui.selectedMonthKey || toMonthKey(new Date());
+    const items = getMonthlyGoals(monthKey);
+    const doneCount = items.filter((i) => i.done).length;
+
+    card.innerHTML = `
+      <div class="monthly-goals-head">
+        <div>
+          <p class="eyebrow">Meta do mês</p>
+          <h2 class="monthly-goals-title">${escapeHtml(formatMonthKeyLabel(monthKey))}</h2>
+        </div>
+        <div class="monthly-goals-controls">
+          <span class="badge badge-accent">${doneCount}/${items.length}</span>
+          <button type="button" class="monthly-nav-btn" data-shift-month="-1" aria-label="Mês anterior">‹</button>
+          <button type="button" class="monthly-nav-btn" data-shift-month="1" aria-label="Próximo mês">›</button>
+        </div>
+      </div>
+      <div class="monthly-goals-list">
+        ${items.map((item) => {
+          const isEditing = ui.editingMonthlyAreaId === item.id;
+          if (isEditing) {
+            return `
+              <form class="monthly-goal-edit-form" data-monthly-form="${escapeHtml(item.id)}">
+                <span class="monthly-area-tag">${item.emoji} ${escapeHtml(item.label)}</span>
+                <div class="monthly-edit-row">
+                  <input type="text" class="monthly-goal-input" name="text" maxlength="110" value="${escapeHtml(item.text)}" placeholder="Objetivo do mês para ${escapeHtml(item.label)}" required>
+                  <button type="submit" class="inline-metric-save">Salvar</button>
+                  <button type="button" class="inline-metric-cancel" data-cancel-monthly>✕</button>
+                </div>
+              </form>
+            `;
+          }
+          return `
+            <div class="monthly-goal-row${item.done ? ' is-checked' : ''}">
+              <button type="button" class="monthly-goal-toggle" data-toggle-monthly="${escapeHtml(item.id)}" aria-pressed="${item.done ? 'true' : 'false'}">
+                <span class="check-box" aria-hidden="true">${CHECK_ICON_SM}</span>
+                <span class="monthly-goal-main">
+                  <span class="monthly-area-tag">${item.emoji} ${escapeHtml(item.label)}</span>
+                  <span class="monthly-goal-text">${escapeHtml(item.text)}</span>
+                </span>
+              </button>
+              <button type="button" class="icon-btn-sm" data-edit-monthly="${escapeHtml(item.id)}" aria-label="Editar meta do mês de ${escapeHtml(item.label)}">
+                ${EDIT_ICON}
+              </button>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
   function renderMetas() {
+    // Monthly Milestones
+    renderMonthlyGoals();
+
     // Overall Summary
     const totalGoals = state.goals.length;
     const avgProgress = totalGoals
@@ -1217,18 +1441,24 @@
           : '';
 
         const substepsHtml = subs
-          .map((sub) => `
+          .map((sub) => {
+            const targetMonth = sub.targetMonth || QUARTER_DEFAULT_MONTH[sub.quarter] || 'Jan';
+            return `
             <div class="substep-row${sub.done ? ' is-checked' : ''}">
               <button type="button" class="substep-toggle" data-toggle-sub="${escapeHtml(goal.id)}" data-sub-id="${escapeHtml(sub.id)}" aria-pressed="${sub.done ? 'true' : 'false'}">
                 <span class="check-box" aria-hidden="true">${CHECK_ICON_SM}</span>
                 <span class="badge badge-quarter">${escapeHtml(sub.quarter || 'T1')}</span>
-                <span class="substep-text">${escapeHtml(sub.text)}</span>
+                <span class="substep-main">
+                  <span class="substep-text">${escapeHtml(sub.text)}</span>
+                  <span class="substep-target-month">Alvo: ${escapeHtml(targetMonth)}</span>
+                </span>
               </button>
               <button type="button" class="icon-btn-sm is-danger" data-delete-sub="${escapeHtml(goal.id)}" data-sub-id="${escapeHtml(sub.id)}" aria-label="Remover sub-etapa">
                 ${TRASH_ICON}
               </button>
             </div>
-          `)
+          `;
+          })
           .join('');
 
         return `
@@ -1287,6 +1517,9 @@
                     <option value="T2"${defaultSubQuarter === 'T2' ? ' selected' : ''}>T2</option>
                     <option value="T3"${defaultSubQuarter === 'T3' ? ' selected' : ''}>T3</option>
                     <option value="T4"${defaultSubQuarter === 'T4' ? ' selected' : ''}>T4</option>
+                  </select>
+                  <select name="targetMonth" aria-label="Mês alvo da sub-etapa">
+                    ${MONTH_LABELS.map((m) => `<option value="${m}"${m === (QUARTER_DEFAULT_MONTH[defaultSubQuarter] || 'Jan') ? ' selected' : ''}>${m}</option>`).join('')}
                   </select>
                   <input type="text" name="text" placeholder="Nova sub-etapa..." required>
                   <button type="submit" class="add-substep-btn">Adicionar</button>
@@ -1708,6 +1941,121 @@
       ui.selectedDate = toDateKey(new Date());
       renderHeader();
       renderHoje();
+    });
+
+    // Weekly Focus (Prioridade desta semana — surgical updates, never rebuilds carousel)
+    const weeklyFocusBox = document.getElementById('weekly-focus-box');
+    weeklyFocusBox.addEventListener('click', (e) => {
+      if (e.target.closest('[data-edit-weekly-focus]')) {
+        ui.editingWeeklyFocus = true;
+        renderWeeklyFocus();
+        const firstInput = weeklyFocusBox.querySelector('input[name="item0"]');
+        if (firstInput) firstInput.focus();
+        return;
+      }
+      if (e.target.closest('[data-cancel-weekly-focus]')) {
+        ui.editingWeeklyFocus = false;
+        renderWeeklyFocus();
+        return;
+      }
+      const toggleBtn = e.target.closest('[data-toggle-weekly-focus]');
+      if (toggleBtn) {
+        const weekStartKey = getWeekStartKey(ui.selectedDate);
+        const items = getWeeklyFocus(weekStartKey);
+        const item = items.find((i) => i.id === toggleBtn.dataset.toggleWeeklyFocus);
+        if (item) {
+          item.done = !item.done;
+          state.weeklyFocus[weekStartKey] = items;
+          saveState();
+          renderWeeklyFocus();
+        }
+      }
+    });
+
+    weeklyFocusBox.addEventListener('submit', (e) => {
+      const form = e.target.closest('[data-weekly-focus-form]');
+      if (!form) return;
+      e.preventDefault();
+      const weekStartKey = getWeekStartKey(ui.selectedDate);
+      const prev = getWeeklyFocus(weekStartKey);
+      const rawTexts = ['item0', 'item1', 'item2']
+        .map((name) => form.querySelector('[name="' + name + '"]').value.trim())
+        .filter(Boolean);
+      state.weeklyFocus[weekStartKey] = rawTexts.map((text, idx) => {
+        const match = prev[idx] && prev[idx].text === text ? prev[idx] : null;
+        return {
+          id: match ? match.id : genId('wf'),
+          text,
+          done: match ? Boolean(match.done) : false
+        };
+      });
+      ui.editingWeeklyFocus = false;
+      saveState();
+      renderWeeklyFocus();
+      showToast('Prioridades da semana salvas!');
+    });
+
+    // Monthly Goals (Meta do Mês)
+    const monthlyCard = document.getElementById('monthly-goals-card');
+    monthlyCard.addEventListener('click', (e) => {
+      const shiftBtn = e.target.closest('[data-shift-month]');
+      if (shiftBtn) {
+        const delta = Number(shiftBtn.dataset.shiftMonth) || 0;
+        ui.selectedMonthKey = shiftMonthKey(ui.selectedMonthKey, delta);
+        ui.editingMonthlyAreaId = null;
+        renderMonthlyGoals();
+        return;
+      }
+      const toggleBtn = e.target.closest('[data-toggle-monthly]');
+      if (toggleBtn) {
+        const areaId = toggleBtn.dataset.toggleMonthly;
+        const monthKey = ui.selectedMonthKey || toMonthKey(new Date());
+        if (!state.monthlyGoals[monthKey]) state.monthlyGoals[monthKey] = {};
+        const areaDef = MONTHLY_AREAS.find((a) => a.id === areaId);
+        const cur = state.monthlyGoals[monthKey][areaId] || {
+          text: areaDef ? areaDef.defaultText : '',
+          done: false
+        };
+        state.monthlyGoals[monthKey][areaId] = {
+          text: cur.text || (areaDef ? areaDef.defaultText : ''),
+          done: !cur.done
+        };
+        saveState();
+        renderMonthlyGoals();
+        return;
+      }
+      const editBtn = e.target.closest('[data-edit-monthly]');
+      if (editBtn) {
+        ui.editingMonthlyAreaId = editBtn.dataset.editMonthly;
+        renderMonthlyGoals();
+        const input = monthlyCard.querySelector('.monthly-goal-input');
+        if (input) input.focus();
+        return;
+      }
+      if (e.target.closest('[data-cancel-monthly]')) {
+        ui.editingMonthlyAreaId = null;
+        renderMonthlyGoals();
+      }
+    });
+
+    monthlyCard.addEventListener('submit', (e) => {
+      const form = e.target.closest('[data-monthly-form]');
+      if (!form) return;
+      e.preventDefault();
+      const areaId = form.dataset.monthlyForm;
+      const text = form.querySelector('[name="text"]').value.trim();
+      if (!text) return;
+      const monthKey = ui.selectedMonthKey || toMonthKey(new Date());
+      if (!state.monthlyGoals[monthKey]) state.monthlyGoals[monthKey] = {};
+      const prev = state.monthlyGoals[monthKey][areaId];
+      state.monthlyGoals[monthKey][areaId] = {
+        text,
+        done: Boolean(prev && prev.done)
+      };
+      ui.editingMonthlyAreaId = null;
+      saveState();
+      renderMonthlyGoals();
+      showToast('Meta do mês atualizada!');
     });
 
     // Daily habits toggle & "?" quick examples (surgical DOM update — does not rebuild carousel or lists)
@@ -2178,12 +2526,15 @@
         const goal = state.goals.find((g) => g.id === addSubForm.dataset.addSubForm);
         const textInput = addSubForm.querySelector('[name="text"]');
         const qSelect = addSubForm.querySelector('[name="quarter"]');
+        const mSelect = addSubForm.querySelector('[name="targetMonth"]');
         const text = textInput.value.trim();
         if (!goal || !text) return;
         if (!Array.isArray(goal.substeps)) goal.substeps = [];
+        const quarterVal = qSelect.value || 'T1';
         goal.substeps.push({
           id: genId('sub'),
-          quarter: qSelect.value || 'T1',
+          quarter: quarterVal,
+          targetMonth: (mSelect && mSelect.value) || QUARTER_DEFAULT_MONTH[quarterVal] || 'Jan',
           text,
           done: false
         });
