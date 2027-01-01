@@ -893,7 +893,7 @@
     visionIndex: 0,
     visionTimer: null,
     visionResumeTimer: null,
-    visionScrollTimer: null,
+    visionAnimTimer: null,
     visionPaused: false,
     privacyMode: false,
     resetArmed: false,
@@ -1069,6 +1069,12 @@
     const n = cards.length;
     if (!n) return;
 
+    board.classList.add('is-animating');
+    clearTimeout(ui.visionAnimTimer);
+    ui.visionAnimTimer = setTimeout(() => {
+      board.classList.remove('is-animating');
+    }, 550);
+
     const prevIdx = (ui.visionIndex - 1 + n) % n;
     const nextIdx = (ui.visionIndex + 1) % n;
 
@@ -1083,12 +1089,8 @@
         card.removeAttribute('aria-current');
         if (idx === prevIdx) {
           card.classList.add('is-prev');
-          const img = card.querySelector('.dream-bg-img');
-          if (img && img.loading === 'lazy') img.loading = 'eager';
         } else if (idx === nextIdx) {
           card.classList.add('is-next');
-          const img = card.querySelector('.dream-bg-img');
-          if (img && img.loading === 'lazy') img.loading = 'eager';
         } else {
           const forwardDist = (idx - ui.visionIndex + n) % n;
           card.classList.add(forwardDist <= n / 2 ? 'is-hidden-right' : 'is-hidden-left');
@@ -1146,16 +1148,12 @@
     const dreams = Array.isArray(state.dreams) && state.dreams.length ? state.dreams : createDefaultDreams();
     if (ui.visionIndex >= dreams.length) ui.visionIndex = 0;
 
-    const n = dreams.length;
-    const prevIdx = (ui.visionIndex - 1 + n) % n;
-    const nextIdx = (ui.visionIndex + 1) % n;
-
     board.innerHTML = dreams
       .map((dream, idx) => {
         const theme = /^grad-[1-6]$/.test(dream.theme) ? dream.theme : 'grad-1';
         const imgSrc = resolveDreamImage(dream);
-        const isPriority = idx === ui.visionIndex || idx === prevIdx || idx === nextIdx;
-        const imgAttrs = isPriority
+        const isInitialVisible = idx === ui.visionIndex;
+        const imgAttrs = isInitialVisible
           ? 'decoding="async" loading="eager" fetchpriority="high"'
           : 'decoding="async" loading="lazy" fetchpriority="low"';
         return `
@@ -2264,7 +2262,13 @@
           item.done = !item.done;
           state.weeklyFocus[focusWeekKey] = items;
           saveState();
-          renderWeeklyFocus();
+          toggleBtn.classList.toggle('is-checked', item.done);
+          toggleBtn.setAttribute('aria-pressed', item.done ? 'true' : 'false');
+          const countEl = weeklyFocusBox.querySelector('.weekly-focus-count');
+          if (countEl) {
+            const doneCount = items.filter((i) => i.done).length;
+            countEl.textContent = '(' + doneCount + '/' + items.length + ')';
+          }
         }
       }
     });
@@ -2313,12 +2317,21 @@
           text: areaDef ? areaDef.defaultText : '',
           done: false
         };
+        const nextDone = !cur.done;
         state.monthlyGoals[monthKey][areaId] = {
           text: cur.text || (areaDef ? areaDef.defaultText : ''),
-          done: !cur.done
+          done: nextDone
         };
         saveState();
-        renderMonthlyGoals();
+        const row = toggleBtn.closest('.monthly-goal-row');
+        if (row) row.classList.toggle('is-checked', nextDone);
+        toggleBtn.setAttribute('aria-pressed', nextDone ? 'true' : 'false');
+        const badge = monthlyCard.querySelector('.monthly-goals-controls .badge');
+        if (badge) {
+          const allItems = getMonthlyGoals(monthKey);
+          const doneCount = allItems.filter((i) => i.done).length;
+          badge.textContent = doneCount + '/' + allItems.length;
+        }
         return;
       }
       const editBtn = e.target.closest('[data-edit-monthly]');
@@ -2459,8 +2472,16 @@
     });
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stopVisionAutoplay();
-      else if (ui.activeTab === 'hoje' && !isAnyModalOpen()) startVisionAutoplay();
+      if (document.hidden) {
+        stopVisionAutoplay();
+        saveState();
+      } else if (ui.activeTab === 'hoje' && !isAnyModalOpen()) {
+        startVisionAutoplay();
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      saveState();
     });
 
     document.getElementById('dream-title-input').addEventListener('input', updateDreamPreview);
@@ -2769,7 +2790,26 @@
           if (sub) {
             sub.done = !sub.done;
             saveState();
-            renderMetas();
+            const row = toggleSub.closest('.substep-row');
+            if (row) row.classList.toggle('is-checked', sub.done);
+            toggleSub.setAttribute('aria-pressed', sub.done ? 'true' : 'false');
+            const card = toggleSub.closest('[data-goal-card]');
+            if (card) {
+              const expandLabel = card.querySelector('.goal-expand-btn span');
+              if (expandLabel) {
+                const doneInGoal = goal.substeps.filter((s) => s.done).length;
+                expandLabel.textContent = 'Sub-etapas (' + doneInGoal + '/' + goal.substeps.length + ')';
+              }
+            }
+            let totalSubs = 0;
+            let doneSubs = 0;
+            state.goals.forEach((g) => {
+              const subs = Array.isArray(g.substeps) ? g.substeps : [];
+              totalSubs += subs.length;
+              doneSubs += subs.filter((s) => s.done).length;
+            });
+            const summaryEl = document.getElementById('goals-substeps-done');
+            if (summaryEl) summaryEl.textContent = doneSubs + '/' + totalSubs;
           }
         }
         return;
@@ -2858,9 +2898,11 @@
       const activeWeekKey = ui.editingReviewWeekKey || getWeekStartKey(toDateKey(new Date()));
       if (!state.ritualLogs[activeWeekKey]) state.ritualLogs[activeWeekKey] = {};
       const id = btn.dataset.ritualId;
-      state.ritualLogs[activeWeekKey][id] = !state.ritualLogs[activeWeekKey][id];
+      const nextDone = !state.ritualLogs[activeWeekKey][id];
+      state.ritualLogs[activeWeekKey][id] = nextDone;
       saveState();
-      renderRevisao();
+      btn.classList.toggle('is-checked', nextDone);
+      btn.setAttribute('aria-pressed', nextDone ? 'true' : 'false');
     });
 
     document.getElementById('rev-income').addEventListener('input', updateBalancePreview);

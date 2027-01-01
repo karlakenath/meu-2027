@@ -132,12 +132,17 @@ select {
   color: inherit;
 }
 
+button,
+label.file-btn,
+[role="button"] {
+  touch-action: manipulation;
+}
+
 button {
   cursor: pointer;
   border: none;
   background: none;
   padding: 0;
-  touch-action: manipulation;
 }
 
 button:focus-visible,
@@ -150,7 +155,6 @@ select:focus-visible {
 
 input[type="text"],
 input[type="number"],
-input[type="date"],
 textarea,
 select {
   width: 100%;
@@ -162,14 +166,6 @@ select {
   padding: 12px 14px;
   min-height: 48px;
   transition: border-color 0.15s ease;
-}
-
-input[type="date"] {
-  color-scheme: dark;
-}
-
-html[data-theme="light"] input[type="date"] {
-  color-scheme: light;
 }
 
 textarea {
@@ -537,9 +533,9 @@ html[data-theme="dark"] .vision-hint-pill {
               opacity 0.45s ease;
 }
 
-.dream-card.is-active,
-.dream-card.is-prev,
-.dream-card.is-next {
+.vision-stage.is-animating .dream-card.is-active,
+.vision-stage.is-animating .dream-card.is-prev,
+.vision-stage.is-animating .dream-card.is-next {
   will-change: transform, opacity;
 }
 
@@ -755,9 +751,11 @@ html[data-theme="dark"] .vision-hint-pill {
 .vision-dot-fill {
   position: absolute;
   inset: 0;
-  width: 0%;
+  width: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, #FF7A68, #F5B041);
+  transform-origin: left center;
+  transform: scaleX(0);
 }
 
 .vision-dot.is-active .vision-dot-fill {
@@ -769,8 +767,8 @@ html[data-theme="dark"] .vision-hint-pill {
 }
 
 @keyframes dotProgress {
-  from { width: 0%; }
-  to { width: 100%; }
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 /* Week Strip */
@@ -1082,7 +1080,11 @@ html[data-theme="dark"] .vision-hint-pill {
   background: var(--bg);
   border: 1px solid var(--border);
   text-align: left;
-  transition: border-color 0.15s ease, opacity 0.15s ease;
+  transition: transform 0.1s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.weekly-focus-item:active {
+  transform: scale(0.985);
 }
 
 .weekly-focus-item .check-box {
@@ -1210,11 +1212,12 @@ html[data-theme="dark"] .vision-hint-pill {
   gap: 8px;
   text-align: left;
   touch-action: manipulation;
-  transition: opacity 0.12s ease;
+  transition: transform 0.1s ease, opacity 0.12s ease;
 }
 
 .habit-toggle:active {
-  opacity: 0.82;
+  transform: scale(0.975);
+  opacity: 0.88;
 }
 
 .habit-toggle .check-box {
@@ -1341,12 +1344,6 @@ html[data-theme="dark"] .habit-examples {
   --habit-glow: rgba(236, 111, 163, 0.18);
 }
 
-.habit-emoji {
-  font-size: 18px;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
 .check-box {
   width: 24px;
   height: 24px;
@@ -1445,12 +1442,6 @@ html[data-theme="dark"] .habit-examples {
   transform: scale(0.97);
 }
 
-.action-btn-euro {
-  border-color: rgba(16, 185, 129, 0.35);
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-
 .action-btn-idea {
   border: none;
   color: #FFFFFF;
@@ -1458,30 +1449,7 @@ html[data-theme="dark"] .habit-examples {
   box-shadow: 0 10px 24px rgba(180, 96, 224, 0.28);
 }
 
-/* Inline Totals */
-.inline-totals {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.mini-total {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 3px 9px;
-  font-variant-numeric: tabular-nums;
-}
-
-.mini-total strong {
-  color: var(--text);
-}
-
-/* Card Lists (Expenses / Ideas / History) */
+/* Card Lists (Ideas / History) */
 .card-list {
   display: flex;
   flex-direction: column;
@@ -1533,14 +1501,6 @@ html[data-theme="dark"] .habit-examples {
   margin-top: 4px;
   font-size: 12px;
   color: var(--text-muted);
-}
-
-.row-amount {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .icon-btn-sm {
@@ -1600,6 +1560,21 @@ html[data-theme="dark"] .habit-examples {
   background: var(--surface);
   border: 1px solid var(--border);
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.chip:active,
+.idea-toggle-btn:active,
+.monthly-goal-toggle:active,
+.substep-toggle:active,
+.ritual-item:active,
+.goal-expand-btn:active,
+.nav-tab:active,
+.sheet-close:active,
+.seg-btn:active,
+.q-toggle:active,
+.add-substep-btn:active,
+.weekly-focus-save-btn:active {
+  transform: scale(0.97);
 }
 
 .chip.is-active {
