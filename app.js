@@ -53,10 +53,10 @@
       id: 'caixa',
       emoji: '💰',
       title: 'Caixa (€ 20k)',
-      desc: 'Registrar gastos do dia e evitar compra por impulso',
+      desc: 'Registrar gastos do dia e proteger a Reserva € 20k',
       examples: [
         '1. Anotar gastos/entradas em 2 min',
-        '2. Separar o valor da reserva do mês',
+        '2. Separar o aporte mensal da Reserva € 20k',
         '3. Adiar qualquer compra não essencial por 24h'
       ]
     },
@@ -64,12 +64,12 @@
       id: 'portugal',
       emoji: '🇵🇹',
       title: 'Estabilização em Portugal',
-      desc: '1 micro-passo em docs, casa, escola do Killian ou trabalho',
+      desc: '1 micro-passo na matrícula do Killian, saúde/AIMA, lar ou trabalho',
       examples: [
-        '1. Checar/enviar 1 documento (NIF, NISS, AIMA, etc.)',
-        '2. Resolver algo da casa ou rotina',
-        '3. Acompanhar matrícula/atividades do Killian',
-        '4. Concluir 1 entrega de trabalho'
+        '1. Avançar matrícula, material ou rotina escolar do Killian',
+        '2. Encaminhar número de utente (saúde) ou acompanhar AIMA/residência',
+        '3. Organizar a casa, custos fixos ou rotina',
+        '4. Concluir 1 entrega ou ajuste de trabalho'
       ]
     },
     {
@@ -135,14 +135,20 @@
     {
       id: 'caixa',
       emoji: '💰',
-      label: 'Caixa',
-      defaultText: 'Aportar +€ 1.000 na reserva e evitar compras por impulso'
+      label: 'Reserva € 20k',
+      defaultText: 'Mapear custos fixos em Portugal e definir aporte fixo mensal'
     },
     {
       id: 'portugal',
       emoji: '🇵🇹',
       label: 'Portugal',
-      defaultText: 'Destravar 1 pendência de docs, lar, escola do Killian ou trabalho'
+      defaultText: 'Matricular o Killian (2º período), organizar material e rotina'
+    },
+    {
+      id: 'viagens',
+      emoji: '🌍',
+      label: '5 Países',
+      defaultText: 'Portugal concluído (1/5) · Planejar o 2º país econômico'
     },
     {
       id: 'fe',
@@ -330,16 +336,18 @@
       {
         id: 'goal_portugal',
         title: 'Estabilização em Portugal',
-        habitLink: 'Hábito diário: 1 micro-passo por dia destrava docs, organiza o lar, apoia o Killian e firma o trabalho.',
+        habitLink: 'Hábito diário: 1 micro-passo por dia na matrícula do Killian, saúde/AIMA, lar e trabalho (NIF e NISS já feitos).',
         priority: 'alta',
-        quarters: ['T1', 'T2'],
+        quarters: ['T1', 'T2', 'T3', 'T4'],
         progress: 0,
         metric: null,
         substeps: [
-          { id: 'sp_pt_1', quarter: 'T1', targetMonth: 'Jan', text: 'Passo 1: Documentação e legalização (NIF, NISS, saúde, residência/AIMA, conta bancária)', done: false },
-          { id: 'sp_pt_2', quarter: 'T1', targetMonth: 'Fev', text: 'Passo 2: Moradia e lar (casa organizada, despesas fixas no controle, conforto básico)', done: false },
-          { id: 'sp_pt_3', quarter: 'T2', targetMonth: 'Abr', text: 'Passo 3: Escola e adaptação do Killian (matrícula, material, rotina e bem-estar)', done: false },
-          { id: 'sp_pt_4', quarter: 'T2', targetMonth: 'Mai', text: 'Passo 4: Trabalho e independência (organizar rotina remota, clientes e metas de receita)', done: false }
+          { id: 'sp_pt_1', quarter: 'T1', targetMonth: 'Jan', text: 'Matricular o Killian agora no meio do ano letivo (2º período), organizar material e rotina de adaptação', done: false },
+          { id: 'sp_pt_2', quarter: 'T1', targetMonth: 'Fev', text: 'Encaminhar número de utente (saúde) e acompanhar residência/AIMA; ajustar rotina escolar', done: false },
+          { id: 'sp_pt_3', quarter: 'T1', targetMonth: 'Mar', text: 'Casa organizada, custos fixos sob controle e rotina remota redonda', done: false },
+          { id: 'sp_pt_4', quarter: 'T2', targetMonth: 'Abr–Jun', text: 'Acompanhar processo de legalização e revisar estrutura de trabalho/renda', done: false },
+          { id: 'sp_pt_5', quarter: 'T3', targetMonth: 'Jul–Set', text: 'Preparar virada do novo ano letivo do Killian (setembro) e avaliar ajustes de moradia', done: false },
+          { id: 'sp_pt_6', quarter: 'T4', targetMonth: 'Out–Dez', text: 'Vida estabilizada, documentação em dia e revisão de 2027', done: false }
         ]
       },
       {
@@ -365,7 +373,7 @@
       {
         id: 'goal_trafego',
         title: 'Dominar Tráfego Pago (nível avançado)',
-        habitLink: 'Hábito diário: 20 min de aula, análise de métricas ou criativo constroem domínio técnico sem sobrecarga.',
+        habitLink: 'Hábito diário: 20 min de aula, análise de métricas ou criativo constroem domínio técnico e independência de renda.',
         priority: 'alta',
         quarters: ['T1', 'T2', 'T3', 'T4'],
         progress: 0,
@@ -378,29 +386,9 @@
         ]
       },
       {
-        id: 'goal_receita',
-        title: 'Sair do atendimento de leads',
-        habitLink: 'Hábito diário: constância em Tráfego Pago, Audiência e entregas cria sua renda independente em €.',
-        priority: 'alta',
-        quarters: ['T1', 'T2', 'T3', 'T4'],
-        progress: 0,
-        metric: {
-          current: 0,
-          target: 2500,
-          unit: '€/mês',
-          note: 'Receita independente (edite sua meta em €/mês)'
-        },
-        substeps: [
-          { id: 'sp_rc_1', quarter: 'T1', targetMonth: 'Mar', text: 'Passo 1: Definir oferta independente (serviço/gestão/produto) e meta mensal exata em €', done: false },
-          { id: 'sp_rc_2', quarter: 'T2', targetMonth: 'Jun', text: 'Passo 2: Fechar os primeiros clientes próprios ou vendas recorrentes validando a entrega', done: false },
-          { id: 'sp_rc_3', quarter: 'T3', targetMonth: 'Set', text: 'Passo 3: Atingir receita mensal estável e reduzir gradualmente horas no atendimento de leads', done: false },
-          { id: 'sp_rc_4', quarter: 'T4', targetMonth: 'Dez', text: 'Passo 4: Concluir a transição com autonomia total de agenda e renda em €/mês', done: false }
-        ]
-      },
-      {
         id: 'goal_reserva',
-        title: 'Reserva financeira: € 8.000 → € 20.000',
-        habitLink: 'Hábito diário: registrar gastos em 2 min e adiar compras por impulso protege seu aporte mensal.',
+        title: 'Reserva € 20k',
+        habitLink: 'Hábito diário: registrar gastos em 2 min e evitar compras por impulso protege seu aporte mensal até os € 20k.',
         priority: 'alta',
         quarters: ['T1', 'T2', 'T3', 'T4'],
         progress: 40,
@@ -409,13 +397,14 @@
           target: 20000,
           unit: '€',
           prefix: true,
-          note: 'Meta: +€ 1.000/mês em média'
+          note: 'Base atual: € 8.000 · Meta: € 20.000'
         },
         substeps: [
-          { id: 'sp_rs_1', quarter: 'T1', targetMonth: 'Mar', text: 'Passo 1: Mapear gastos fixos em € e separar aporte mensal automático até chegar a € 11.000', done: false },
-          { id: 'sp_rs_2', quarter: 'T2', targetMonth: 'Jun', text: 'Passo 2: Revisar despesas todo domingo e cortar excessos até bater € 14.000', done: false },
-          { id: 'sp_rs_3', quarter: 'T3', targetMonth: 'Set', text: 'Passo 3: Direcionar parte das novas receitas para a reserva até alcançar € 17.000', done: false },
-          { id: 'sp_rs_4', quarter: 'T4', targetMonth: 'Dez', text: 'Passo 4: Consolidar a reserva de € 20.000 com segurança e tranquilidade', done: false }
+          { id: 'sp_rs_1', quarter: 'T1', targetMonth: 'Jan', text: 'Mapear custos fixos reais em Portugal (base € 8k) e definir aporte mensal fixo', done: false },
+          { id: 'sp_rs_2', quarter: 'T1', targetMonth: 'Fev–Mar', text: 'Acompanhar reserva (~€ 9k–10k) e cortar gastos sem retorno', done: false },
+          { id: 'sp_rs_3', quarter: 'T2', targetMonth: 'Abr–Jun', text: 'Escalar renda/comissões (~€ 12k–14k)', done: false },
+          { id: 'sp_rs_4', quarter: 'T3', targetMonth: 'Jul–Set', text: 'Manter ritmo firme (~€ 15k–17k)', done: false },
+          { id: 'sp_rs_5', quarter: 'T4', targetMonth: 'Out–Dez', text: 'Bater € 20k guardados', done: false }
         ]
       },
       {
@@ -441,23 +430,23 @@
       },
       {
         id: 'goal_viagens',
-        title: 'Viajar para 5 países',
-        habitLink: 'Hábito diário: cuidar do caixa (€) e da organização semanal financia e viabiliza cada viagem.',
+        title: 'Conhecer 5 Países',
+        habitLink: 'Hábito diário: cuidar do Caixa (€) e planejar com antecedência viabiliza os 4 países restantes.',
         priority: 'baixa',
         quarters: ['T1', 'T2', 'T3', 'T4'],
-        progress: 0,
+        progress: 20,
         metric: {
-          current: 0,
+          current: 1,
           target: 5,
           unit: 'países',
-          note: 'Marque cada destino concluído'
+          note: 'Portugal concluído (1/5) · Faltam 4'
         },
         substeps: [
-          { id: 'sp_vg_1', quarter: 'T1', targetMonth: 'Mar', text: 'Passo 1: Listar 5 destinos na Europa e definir orçamento + janela de viagem para o País 1', done: false },
-          { id: 'sp_vg_2', quarter: 'T2', targetMonth: 'Jun', text: 'Passo 2: Planejar e realizar a viagem ao País 2 com custos dentro do orçamento', done: false },
-          { id: 'sp_vg_3', quarter: 'T3', targetMonth: 'Jul', text: 'Passo 3: Planejar e realizar a viagem ao País 3', done: false },
-          { id: 'sp_vg_4', quarter: 'T3', targetMonth: 'Set', text: 'Passo 4: Planejar e realizar a viagem ao País 4', done: false },
-          { id: 'sp_vg_5', quarter: 'T4', targetMonth: 'Nov', text: 'Passo 5: Concluir a viagem ao País 5 celebrando o ano', done: false }
+          { id: 'sp_vg_1', quarter: 'T1', targetMonth: 'Jan', text: 'Portugal 🇵🇹 (1º país concluído — 1/5)', done: true },
+          { id: 'sp_vg_2', quarter: 'T1', targetMonth: 'Fev–Mar', text: 'Planejar e fazer o 2º país (viagem econômica)', done: false },
+          { id: 'sp_vg_3', quarter: 'T2', targetMonth: 'Abr–Jun', text: 'Planejar e fazer o 3º país', done: false },
+          { id: 'sp_vg_4', quarter: 'T3', targetMonth: 'Jul–Set', text: 'Planejar e fazer o 4º país', done: false },
+          { id: 'sp_vg_5', quarter: 'T4', targetMonth: 'Out–Dez', text: 'Fechar o 5º país (5/5)', done: false }
         ]
       }
     ];
@@ -559,7 +548,8 @@
         faithV1: true,
         dreamEmojisV1: true,
         clarityV1: true,
-        milestonesV1: true
+        milestonesV1: true,
+        goalsV2: true
       },
       dreams: createDefaultDreams(),
       dailyLogs: {},
@@ -690,6 +680,52 @@
       });
     }
 
+    const alreadyMigratedGoalsV2 = Boolean(data.migrations && data.migrations.goalsV2);
+    if (!alreadyMigratedGoalsV2) {
+      const defaultsV2ById = {};
+      createDefaultGoals().forEach((g) => {
+        defaultsV2ById[g.id] = g;
+      });
+
+      goals = goals
+        .filter((g) => {
+          if (g.id !== 'goal_receita') return true;
+          const hasProgress = Number(g.progress) > 0;
+          const hasDoneSub = Array.isArray(g.substeps) && g.substeps.some((s) => s && s.done);
+          return hasProgress || hasDoneSub;
+        })
+        .map((g) => {
+          if (g.id !== 'goal_portugal' && g.id !== 'goal_reserva' && g.id !== 'goal_viagens') {
+            return g;
+          }
+          const def = defaultsV2ById[g.id];
+          if (!def) return g;
+          const existingSubs = Array.isArray(g.substeps) ? g.substeps : [];
+          const customSubs = existingSubs.filter((s) => s && !/^sp_[a-z]+_\d+$/.test(String(s.id || '')));
+          const nextGoal = {
+            ...g,
+            title: def.title,
+            habitLink: def.habitLink,
+            quarters: def.quarters.slice(),
+            substeps: def.substeps.map((s) => ({ ...s })).concat(customSubs)
+          };
+          if (g.id === 'goal_viagens') {
+            const curCountries = g.metric && Number.isFinite(Number(g.metric.current)) ? Number(g.metric.current) : 0;
+            nextGoal.metric = {
+              ...def.metric,
+              current: Math.max(1, curCountries)
+            };
+            nextGoal.progress = Math.max(20, clamp(Number(g.progress) || 0, 0, 100));
+          } else if (g.id === 'goal_reserva' && g.metric) {
+            nextGoal.metric = {
+              ...def.metric,
+              current: Number.isFinite(Number(g.metric.current)) ? Number(g.metric.current) : def.metric.current
+            };
+          }
+          return nextGoal;
+        });
+    }
+
     return {
       version: 2,
       settings: {
@@ -700,7 +736,8 @@
         faithV1: true,
         dreamEmojisV1: true,
         clarityV1: true,
-        milestonesV1: true
+        milestonesV1: true,
+        goalsV2: true
       },
       dreams,
       dailyLogs: data.dailyLogs && typeof data.dailyLogs === 'object' ? data.dailyLogs : {},
@@ -1108,7 +1145,7 @@
           <button type="button" class="text-btn weekly-focus-action" data-cancel-weekly-focus>Cancelar</button>
         </div>
         <form class="weekly-focus-form" data-weekly-focus-form>
-          <input type="text" class="weekly-focus-input" name="item0" maxlength="80" value="${escapeHtml(v0)}" placeholder="Micro-alvo 1 (ex.: Resolver NIF)">
+          <input type="text" class="weekly-focus-input" name="item0" maxlength="80" value="${escapeHtml(v0)}" placeholder="Micro-alvo 1 (ex.: Matrícula do Killian)">
           <input type="text" class="weekly-focus-input" name="item1" maxlength="80" value="${escapeHtml(v1)}" placeholder="Micro-alvo 2 (ex.: Gravar 3 Reels)">
           <input type="text" class="weekly-focus-input" name="item2" maxlength="80" value="${escapeHtml(v2)}" placeholder="Micro-alvo 3 (ex.: Treinar 4x)">
           <button type="submit" class="weekly-focus-save-btn">Salvar prioridades</button>
@@ -1132,7 +1169,7 @@
               </button>
             `).join('')}
           </div>`
-        : `<button type="button" class="weekly-focus-empty" data-edit-weekly-focus>Defina 1 a 3 micro-alvos (ex.: Resolver NIF, Gravar 3 Reels, Treinar 4x)</button>`
+        : `<button type="button" class="weekly-focus-empty" data-edit-weekly-focus>Defina 1 a 3 micro-alvos (ex.: Matrícula do Killian, Gravar 3 Reels, Treinar 4x)</button>`
       }
     `;
   }
