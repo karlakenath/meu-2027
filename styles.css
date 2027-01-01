@@ -1034,9 +1034,25 @@ html[data-theme="dark"] .vision-hint-pill {
 }
 
 .weekly-focus-title {
+  display: block;
   font-size: 12.5px;
   font-weight: 700;
   color: var(--text);
+}
+
+.weekly-focus-week-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-soft);
+  margin-top: 1px;
+}
+
+.weekly-focus-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
 }
 
 .weekly-focus-count {
@@ -2249,6 +2265,32 @@ input[type="range"].goal-range::-moz-range-thumb {
   gap: 8px;
   flex-wrap: wrap;
   margin-top: 12px;
+}
+
+.btn-copy-summary {
+  margin-top: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  border: 1px solid rgba(62, 155, 119, 0.28);
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+html[data-theme="dark"] .btn-copy-summary {
+  color: var(--accent);
+}
+
+.btn-copy-summary:active {
+  transform: scale(0.985);
 }
 
 .context-pill {

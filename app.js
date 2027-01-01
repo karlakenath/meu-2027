@@ -159,6 +159,29 @@
     }
   ];
 
+  const DEFAULT_WEEKLY_FOCUS = {
+    '2027-01-W1': [
+      { id: 'wf_2701_w1_1', text: 'Encaminhar matrícula escolar do Killian (2º período)', done: false },
+      { id: 'wf_2701_w1_2', text: 'Mapear custos fixos reais em Portugal e definir aporte mensal (€)', done: false },
+      { id: 'wf_2701_w1_3', text: 'Treinar 4x + publicar 3 conteúdos no Instagram', done: false }
+    ],
+    '2027-01-W2': [
+      { id: 'wf_2701_w2_1', text: 'Finalizar pendências/materiais da escola do Killian', done: false },
+      { id: 'wf_2701_w2_2', text: 'Estudar fundamentos de Tráfego Pago (estrutura, Pixel/API e públicos)', done: false },
+      { id: 'wf_2701_w2_3', text: 'Manter devocional diário (10 min) + fechar 3–4 posts', done: false }
+    ],
+    '2027-01-W3': [
+      { id: 'wf_2701_w3_1', text: 'Organizar rotina da casa e fluxo de trabalho remoto', done: false },
+      { id: 'wf_2701_w3_2', text: 'Revisar orçamento do mês (cortar gastos sem retorno)', done: false },
+      { id: 'wf_2701_w3_3', text: 'Subir/analisar 1 campanha teste no Meta Ads + treinar 4x', done: false }
+    ],
+    '2027-01-W4': [
+      { id: 'wf_2701_w4_1', text: 'Avançar no número de utente (saúde) / acompanhar AIMA', done: false },
+      { id: 'wf_2701_w4_2', text: 'Esboçar plano econômico do 2º país (viagens: 1/5 concluído)', done: false },
+      { id: 'wf_2701_w4_3', text: 'Revisar Janeiro (rumo aos 4k no Insta e aporte do mês)', done: false }
+    ]
+  };
+
   const CHECK_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
   const CHECK_ICON_SM = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
   const TRASH_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
@@ -197,6 +220,68 @@
     const year = parts.length === 2 && !Number.isNaN(parts[0]) ? parts[0] : now.getFullYear();
     const monthIdx = parts.length === 2 && !Number.isNaN(parts[1]) ? clamp(parts[1] - 1, 0, 11) : now.getMonth();
     return MONTH_FULL[monthIdx] + ' ' + year;
+  }
+
+  function getFocusWeekKey(dateKey) {
+    const d = parseDateKey(dateKey);
+    const day = d.getDate();
+    const weekNum = day <= 7 ? 1 : (day <= 14 ? 2 : (day <= 21 ? 3 : 4));
+    return toMonthKey(d) + '-W' + weekNum;
+  }
+
+  function parseFocusWeekKey(focusWeekKey) {
+    const match = /^(\d{4})-(\d{2})-W([1-4])$/.exec(String(focusWeekKey || ''));
+    if (match) {
+      return {
+        year: Number(match[1]),
+        month: Number(match[2]),
+        weekNum: Number(match[3])
+      };
+    }
+    const now = new Date();
+    const day = now.getDate();
+    return {
+      year: now.getFullYear(),
+      month: now.getMonth() + 1,
+      weekNum: day <= 7 ? 1 : (day <= 14 ? 2 : (day <= 21 ? 3 : 4))
+    };
+  }
+
+  function shiftFocusWeekKey(focusWeekKey, delta) {
+    const parsed = parseFocusWeekKey(focusWeekKey);
+    let { year, month, weekNum } = parsed;
+    weekNum += delta;
+    while (weekNum > 4) {
+      weekNum -= 4;
+      month += 1;
+      if (month > 12) {
+        month = 1;
+        year += 1;
+      }
+    }
+    while (weekNum < 1) {
+      weekNum += 4;
+      month -= 1;
+      if (month < 1) {
+        month = 12;
+        year -= 1;
+      }
+    }
+    return year + '-' + pad2(month) + '-W' + weekNum;
+  }
+
+  function formatFocusWeekLabel(focusWeekKey) {
+    const { year, month, weekNum } = parseFocusWeekKey(focusWeekKey);
+    const lastDay = new Date(year, month, 0).getDate();
+    const ranges = [
+      ['01', '07'],
+      ['08', '14'],
+      ['15', '21'],
+      ['22', pad2(lastDay)]
+    ];
+    const [startStr, endStr] = ranges[weekNum - 1] || ranges[0];
+    const monthShort = MONTH_LABELS[clamp(month - 1, 0, 11)] || 'Jan';
+    return 'Semana ' + weekNum + ' (' + startStr + ' a ' + endStr + '/' + monthShort + ')';
   }
 
   function parseDateKey(dateKey) {
@@ -793,6 +878,7 @@
   let ui = {
     activeTab: 'hoje',
     selectedDate: toDateKey(new Date()),
+    selectedFocusWeekKey: getFocusWeekKey(toDateKey(new Date())),
     selectedMonthKey: toMonthKey(new Date()),
     ideaFilter: 'todas',
     quarterFilter: 'todos',
@@ -1132,11 +1218,14 @@
     }
   }
 
-  function getWeeklyFocus(weekStartKey) {
-    const items = state.weeklyFocus && Array.isArray(state.weeklyFocus[weekStartKey])
-      ? state.weeklyFocus[weekStartKey]
-      : [];
-    return items.slice(0, 3);
+  function getWeeklyFocus(focusWeekKey) {
+    if (state.weeklyFocus && Array.isArray(state.weeklyFocus[focusWeekKey])) {
+      return state.weeklyFocus[focusWeekKey].slice(0, 3);
+    }
+    if (Array.isArray(DEFAULT_WEEKLY_FOCUS[focusWeekKey])) {
+      return DEFAULT_WEEKLY_FOCUS[focusWeekKey].map((item) => ({ ...item }));
+    }
+    return [];
   }
 
   function getMonthlyGoals(monthKey) {
@@ -1160,8 +1249,9 @@
   function renderWeeklyFocus() {
     const box = document.getElementById('weekly-focus-box');
     if (!box) return;
-    const weekStartKey = getWeekStartKey(ui.selectedDate);
-    const items = getWeeklyFocus(weekStartKey);
+    const focusWeekKey = ui.selectedFocusWeekKey || getFocusWeekKey(ui.selectedDate);
+    const weekLabel = formatFocusWeekLabel(focusWeekKey);
+    const items = getWeeklyFocus(focusWeekKey);
 
     if (ui.editingWeeklyFocus) {
       const v0 = items[0] ? items[0].text : '';
@@ -1169,13 +1259,16 @@
       const v2 = items[2] ? items[2].text : '';
       box.innerHTML = `
         <div class="weekly-focus-head">
-          <span class="weekly-focus-title">🎯 Prioridade desta semana</span>
+          <div>
+            <span class="weekly-focus-title">🎯 Prioridade desta semana</span>
+            <span class="weekly-focus-week-label">${escapeHtml(weekLabel)}</span>
+          </div>
           <button type="button" class="text-btn weekly-focus-action" data-cancel-weekly-focus>Cancelar</button>
         </div>
         <form class="weekly-focus-form" data-weekly-focus-form>
-          <input type="text" class="weekly-focus-input" name="item0" maxlength="80" value="${escapeHtml(v0)}" placeholder="Micro-alvo 1 (ex.: Matrícula do Killian)">
-          <input type="text" class="weekly-focus-input" name="item1" maxlength="80" value="${escapeHtml(v1)}" placeholder="Micro-alvo 2 (ex.: Gravar 3 Reels)">
-          <input type="text" class="weekly-focus-input" name="item2" maxlength="80" value="${escapeHtml(v2)}" placeholder="Micro-alvo 3 (ex.: Treinar 4x)">
+          <input type="text" class="weekly-focus-input" name="item0" maxlength="100" value="${escapeHtml(v0)}" placeholder="Micro-alvo 1 (ex.: Matrícula do Killian)">
+          <input type="text" class="weekly-focus-input" name="item1" maxlength="100" value="${escapeHtml(v1)}" placeholder="Micro-alvo 2 (ex.: Gravar 3 Reels)">
+          <input type="text" class="weekly-focus-input" name="item2" maxlength="100" value="${escapeHtml(v2)}" placeholder="Micro-alvo 3 (ex.: Treinar 4x)">
           <button type="submit" class="weekly-focus-save-btn">Salvar prioridades</button>
         </form>
       `;
@@ -1185,8 +1278,15 @@
     const doneCount = items.filter((i) => i.done).length;
     box.innerHTML = `
       <div class="weekly-focus-head">
-        <span class="weekly-focus-title">🎯 Prioridade desta semana${items.length ? ` <span class="weekly-focus-count">(${doneCount}/${items.length})</span>` : ''}</span>
-        <button type="button" class="text-btn weekly-focus-action" data-edit-weekly-focus>${items.length ? 'Editar' : '+ Definir'}</button>
+        <div>
+          <span class="weekly-focus-title">🎯 Prioridade desta semana${items.length ? ` <span class="weekly-focus-count">(${doneCount}/${items.length})</span>` : ''}</span>
+          <span class="weekly-focus-week-label">${escapeHtml(weekLabel)}</span>
+        </div>
+        <div class="weekly-focus-controls">
+          <button type="button" class="monthly-nav-btn" data-shift-focus-week="-1" aria-label="Semana anterior">‹</button>
+          <button type="button" class="monthly-nav-btn" data-shift-focus-week="1" aria-label="Próxima semana">›</button>
+          <button type="button" class="text-btn weekly-focus-action" data-edit-weekly-focus>${items.length ? 'Editar' : '+ Definir'}</button>
+        </div>
       </div>
       ${items.length
         ? `<div class="weekly-focus-list">
@@ -1200,6 +1300,125 @@
         : `<button type="button" class="weekly-focus-empty" data-edit-weekly-focus>Defina 1 a 3 micro-alvos (ex.: Matrícula do Killian, Gravar 3 Reels, Treinar 4x)</button>`
       }
     `;
+  }
+
+  function buildMonthlySummaryText(monthKey) {
+    const parts = String(monthKey || '').split('-').map(Number);
+    const now = new Date();
+    const year = parts.length === 2 && !Number.isNaN(parts[0]) ? parts[0] : now.getFullYear();
+    const month = parts.length === 2 && !Number.isNaN(parts[1]) ? clamp(parts[1], 1, 12) : (now.getMonth() + 1);
+    const monthName = MONTH_FULL[month - 1] + '/' + year;
+    const totalDaysInMonth = new Date(year, month, 0).getDate();
+    const isCurrentMonth = year === now.getFullYear() && month === (now.getMonth() + 1);
+    const elapsedDays = isCurrentMonth ? Math.max(1, now.getDate()) : totalDaysInMonth;
+
+    // 1. Checklist Diário stats for the month
+    const habitCounts = {};
+    HABITS.forEach((h) => {
+      habitCounts[h.id] = 0;
+    });
+    let totalChecks = 0;
+    for (let day = 1; day <= elapsedDays; day += 1) {
+      const dateKey = year + '-' + pad2(month) + '-' + pad2(day);
+      const log = getDayLog(dateKey);
+      HABITS.forEach((h) => {
+        if (log[h.id]) {
+          habitCounts[h.id] += 1;
+          totalChecks += 1;
+        }
+      });
+    }
+    const maxPossibleChecks = elapsedDays * HABITS.length;
+    const habitRate = maxPossibleChecks > 0 ? Math.round((totalChecks / maxPossibleChecks) * 100) : 0;
+
+    const sortedHabits = HABITS.map((h) => ({
+      title: h.title,
+      count: habitCounts[h.id] || 0
+    })).sort((a, b) => b.count - a.count);
+
+    const bestHabit = sortedHabits[0];
+    const lowestHabit = sortedHabits[sortedHabits.length - 1];
+    const habitConsistencyLine = totalChecks > 0
+      ? '• Mais constância: ' + bestHabit.title + ' (' + bestHabit.count + '/' + elapsedDays + 'd) | Menos constância: ' + lowestHabit.title + ' (' + lowestHabit.count + '/' + elapsedDays + 'd)'
+      : '• Nenhum hábito marcado ainda neste mês.';
+
+    // 2. Prioridades semanais (W1..W4)
+    const weeklyDone = [];
+    const weeklyPending = [];
+    for (let w = 1; w <= 4; w += 1) {
+      const wkKey = year + '-' + pad2(month) + '-W' + w;
+      const items = getWeeklyFocus(wkKey);
+      items.forEach((item) => {
+        const entry = 'S' + w + ': ' + item.text;
+        if (item.done) weeklyDone.push(entry);
+        else weeklyPending.push(entry);
+      });
+    }
+    const weeklyTotal = weeklyDone.length + weeklyPending.length;
+
+    // 3. Marcos mensais (7 metas)
+    const monthlyItems = getMonthlyGoals(year + '-' + pad2(month));
+    const monthlyDone = monthlyItems.filter((m) => m.done);
+    const monthlyPending = monthlyItems.filter((m) => !m.done);
+
+    const lines = [
+      '📌 Resumo Mensal — ' + monthName + ' (Meu 2027)',
+      '',
+      '✅ Checklist Diário (' + elapsedDays + (elapsedDays === 1 ? ' dia' : ' dias') + '): ' + totalChecks + '/' + maxPossibleChecks + ' (' + habitRate + '%)',
+      habitConsistencyLine,
+      '',
+      '🎯 Prioridades Semanais (' + weeklyDone.length + '/' + weeklyTotal + ' concluídas):'
+    ];
+
+    if (weeklyDone.length) {
+      weeklyDone.forEach((txt) => lines.push('  ✓ ' + txt));
+    }
+    if (weeklyPending.length) {
+      weeklyPending.forEach((txt) => lines.push('  ○ ' + txt));
+    }
+    if (!weeklyTotal) {
+      lines.push('  • Nenhuma prioridade definida.');
+    }
+
+    lines.push('');
+    lines.push('🗓️ Marcos Mensais (' + monthlyDone.length + '/' + monthlyItems.length + ' concluídos):');
+    monthlyDone.forEach((m) => lines.push('  ✓ ' + m.label + ': ' + m.text));
+    monthlyPending.forEach((m) => lines.push('  ○ ' + m.label + ': ' + m.text));
+
+    lines.push('');
+    lines.push('📝 O que mudou / travou neste mês:');
+    lines.push('- ');
+
+    return lines.join('\n');
+  }
+
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
+    }
+    return fallbackCopyText(text);
+  }
+
+  function fallbackCopyText(text) {
+    return new Promise((resolve, reject) => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        if (ok) resolve();
+        else reject(new Error('copy_failed'));
+      } catch (err) {
+        reject(err);
+      }
+    });
   }
 
   function updateSelectedDayDotsUI() {
@@ -1998,12 +2217,16 @@
       const btn = e.target.closest('[data-select-date]');
       if (!btn) return;
       ui.selectedDate = btn.dataset.selectDate;
+      ui.selectedFocusWeekKey = getFocusWeekKey(ui.selectedDate);
+      ui.editingWeeklyFocus = false;
       renderHeader();
       renderHoje();
     });
 
     document.getElementById('btn-go-today').addEventListener('click', () => {
       ui.selectedDate = toDateKey(new Date());
+      ui.selectedFocusWeekKey = getFocusWeekKey(ui.selectedDate);
+      ui.editingWeeklyFocus = false;
       renderHeader();
       renderHoje();
     });
@@ -2011,6 +2234,15 @@
     // Weekly Focus (Prioridade desta semana — surgical updates, never rebuilds carousel)
     const weeklyFocusBox = document.getElementById('weekly-focus-box');
     weeklyFocusBox.addEventListener('click', (e) => {
+      const shiftBtn = e.target.closest('[data-shift-focus-week]');
+      if (shiftBtn) {
+        const delta = Number(shiftBtn.dataset.shiftFocusWeek) || 0;
+        const curKey = ui.selectedFocusWeekKey || getFocusWeekKey(ui.selectedDate);
+        ui.selectedFocusWeekKey = shiftFocusWeekKey(curKey, delta);
+        ui.editingWeeklyFocus = false;
+        renderWeeklyFocus();
+        return;
+      }
       if (e.target.closest('[data-edit-weekly-focus]')) {
         ui.editingWeeklyFocus = true;
         renderWeeklyFocus();
@@ -2025,12 +2257,12 @@
       }
       const toggleBtn = e.target.closest('[data-toggle-weekly-focus]');
       if (toggleBtn) {
-        const weekStartKey = getWeekStartKey(ui.selectedDate);
-        const items = getWeeklyFocus(weekStartKey);
+        const focusWeekKey = ui.selectedFocusWeekKey || getFocusWeekKey(ui.selectedDate);
+        const items = getWeeklyFocus(focusWeekKey);
         const item = items.find((i) => i.id === toggleBtn.dataset.toggleWeeklyFocus);
         if (item) {
           item.done = !item.done;
-          state.weeklyFocus[weekStartKey] = items;
+          state.weeklyFocus[focusWeekKey] = items;
           saveState();
           renderWeeklyFocus();
         }
@@ -2041,12 +2273,12 @@
       const form = e.target.closest('[data-weekly-focus-form]');
       if (!form) return;
       e.preventDefault();
-      const weekStartKey = getWeekStartKey(ui.selectedDate);
-      const prev = getWeeklyFocus(weekStartKey);
+      const focusWeekKey = ui.selectedFocusWeekKey || getFocusWeekKey(ui.selectedDate);
+      const prev = getWeeklyFocus(focusWeekKey);
       const rawTexts = ['item0', 'item1', 'item2']
         .map((name) => form.querySelector('[name="' + name + '"]').value.trim())
         .filter(Boolean);
-      state.weeklyFocus[weekStartKey] = rawTexts.map((text, idx) => {
+      state.weeklyFocus[focusWeekKey] = rawTexts.map((text, idx) => {
         const match = prev[idx] && prev[idx].text === text ? prev[idx] : null;
         return {
           id: match ? match.id : genId('wf'),
@@ -2610,6 +2842,16 @@
     });
 
     // Tab 3: Revisão
+    const copySummaryBtn = document.getElementById('btn-copy-monthly-summary');
+    if (copySummaryBtn) {
+      copySummaryBtn.addEventListener('click', () => {
+        const summary = buildMonthlySummaryText(toMonthKey(new Date()));
+        copyTextToClipboard(summary)
+          .then(() => showToast('Resumo copiado! ✓'))
+          .catch(() => showToast('Não foi possível copiar o resumo.'));
+      });
+    }
+
     document.getElementById('ritual-list').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-ritual-id]');
       if (!btn) return;
