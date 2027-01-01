@@ -19,38 +19,69 @@
     {
       id: 'corpo',
       emoji: '👟',
-      title: 'Corpo',
-      desc: 'Treino ou caminhada'
+      title: 'Corpo (65kg & Energia)',
+      desc: 'Treino, caminhada (30 min) ou bater a meta de água',
+      examples: [
+        '1. Ir à academia ou treinar em casa (25–45 min)',
+        '2. Bater a meta de água + proteína',
+        '3. Caminhada leve se estiver muito cansada'
+      ]
     },
     {
       id: 'audiencia',
       emoji: '📱',
-      title: 'Audiência',
-      desc: 'Take ou post pro Instagram'
+      title: 'Audiência (20k no Instagram)',
+      desc: '1 vídeo/take gravado, 1 story com valor ou 1 post',
+      examples: [
+        '1. Gravar 1 take do dia a dia em Portugal',
+        '2. Responder dúvidas nos Stories/DM',
+        '3. Publicar ou roteirizar 1 Reel/Carrossel'
+      ]
     },
     {
       id: 'trafego',
       emoji: '🎯',
       title: 'Tráfego Pago',
-      desc: 'Estudo ou análise prática'
+      desc: '20 min de aula, análise de campanha ou rascunho de anúncio',
+      examples: [
+        '1. Estudar 1 aula curta (Meta Ads)',
+        '2. Analisar métricas de uma campanha (CTR, CPC, leads)',
+        '3. Escrever 1 ideia de criativo ou público'
+      ]
     },
     {
       id: 'caixa',
       emoji: '💰',
-      title: 'Caixa',
-      desc: 'Zero gasto supérfluo'
+      title: 'Caixa (€ 20k)',
+      desc: 'Registrar gastos do dia e evitar compra por impulso',
+      examples: [
+        '1. Anotar gastos/entradas em 2 min',
+        '2. Separar o valor da reserva do mês',
+        '3. Adiar qualquer compra não essencial por 24h'
+      ]
     },
     {
       id: 'portugal',
       emoji: '🇵🇹',
-      title: 'Portugal / Trabalho',
-      desc: 'Pendência ou entrega'
+      title: 'Estabilização em Portugal',
+      desc: '1 micro-passo em docs, casa, escola do Killian ou trabalho',
+      examples: [
+        '1. Checar/enviar 1 documento (NIF, NISS, AIMA, etc.)',
+        '2. Resolver algo da casa ou rotina',
+        '3. Acompanhar matrícula/atividades do Killian',
+        '4. Concluir 1 entrega de trabalho'
+      ]
     },
     {
       id: 'fe',
       emoji: '🙏',
       title: 'Fé / Devocional',
-      desc: 'Oração, leitura e paz'
+      desc: '10 min de oração, leitura bíblica ou gratidão',
+      examples: [
+        '1. Ler 1 capítulo ou devocional curto',
+        '2. Fazer uma oração intencional pelo dia',
+        '3. Anotar 3 motivos de gratidão'
+      ]
     }
   ];
 
@@ -211,16 +242,17 @@
     return {
       id: 'goal_fe',
       title: 'Mais perto de Deus',
+      habitLink: 'Hábito diário: 10 min de oração, leitura ou gratidão constroem intimidade e paz reais com Deus.',
       priority: 'alta',
       quarters: ['T1', 'T2', 'T3', 'T4'],
       progress: 0,
       metric: null,
       substeps: [
-        { id: 'sp_fe_1', quarter: 'T1', text: 'Criar o hábito do devocional diário', done: false },
-        { id: 'sp_fe_2', quarter: 'T1', text: 'Reservar um momento diário de oração e gratidão', done: false },
-        { id: 'sp_fe_3', quarter: 'T2', text: 'Manter leitura bíblica semanal constante', done: false },
-        { id: 'sp_fe_4', quarter: 'T3', text: 'Anotar aprendizados, respostas de oração e paz na rotina', done: false },
-        { id: 'sp_fe_5', quarter: 'T4', text: 'Sustentar uma caminhada leve e constante com Deus o ano todo', done: false }
+        { id: 'sp_fe_1', quarter: 'T1', text: 'Passo 1: Definir horário fixo (ex.: ao acordar) e plano simples de leitura bíblica/devocional', done: false },
+        { id: 'sp_fe_2', quarter: 'T1', text: 'Passo 2: Manter 10 min diários de oração, leitura e 3 motivos de gratidão por 30 dias', done: false },
+        { id: 'sp_fe_3', quarter: 'T2', text: 'Passo 3: Registrar respostas de oração e aprendizados espirituais no caderno ou na Revisão', done: false },
+        { id: 'sp_fe_4', quarter: 'T3', text: 'Passo 4: Integrar fé e paz nas decisões práticas da rotina em Portugal', done: false },
+        { id: 'sp_fe_5', quarter: 'T4', text: 'Passo 5: Fechar o ano com a caminhada espiritual firme e constante', done: false }
       ]
     };
   }
@@ -230,22 +262,23 @@
       createDefaultFaithGoal(),
       {
         id: 'goal_portugal',
-        title: 'Estabilização legal em Portugal + escola do meu filho',
+        title: 'Estabilização em Portugal',
+        habitLink: 'Hábito diário: 1 micro-passo por dia destrava docs, organiza o lar, apoia o Killian e firma o trabalho.',
         priority: 'alta',
         quarters: ['T1', 'T2'],
         progress: 0,
         metric: null,
         substeps: [
-          { id: 'sp_pt_1', quarter: 'T1', text: 'Reunir e organizar toda a documentação necessária', done: false },
-          { id: 'sp_pt_2', quarter: 'T1', text: 'Acompanhar e avançar processo de regularização legal', done: false },
-          { id: 'sp_pt_3', quarter: 'T1', text: 'Mapear e visitar opções de escola para meu filho', done: false },
-          { id: 'sp_pt_4', quarter: 'T2', text: 'Concluir matrícula e adaptação escolar', done: false },
-          { id: 'sp_pt_5', quarter: 'T2', text: 'Estabilizar rotina legal, moradia e documentos em Portugal', done: false }
+          { id: 'sp_pt_1', quarter: 'T1', text: 'Passo 1: Documentação e legalização (NIF, NISS, saúde, residência/AIMA, conta bancária)', done: false },
+          { id: 'sp_pt_2', quarter: 'T1', text: 'Passo 2: Moradia e lar (casa organizada, despesas fixas no controle, conforto básico)', done: false },
+          { id: 'sp_pt_3', quarter: 'T2', text: 'Passo 3: Escola e adaptação do Killian (matrícula, material, rotina e bem-estar)', done: false },
+          { id: 'sp_pt_4', quarter: 'T2', text: 'Passo 4: Trabalho e independência (organizar rotina remota, clientes e metas de receita)', done: false }
         ]
       },
       {
         id: 'goal_instagram',
         title: 'Instagram: 3.180 → 20.000 seguidores',
+        habitLink: 'Hábito diário: 1 take, story com valor ou post por dia mantém alcance constante até os 20k.',
         priority: 'alta',
         quarters: ['T1', 'T2', 'T3', 'T4'],
         progress: 16,
@@ -256,29 +289,31 @@
           note: 'Meta mensal: +1.400'
         },
         substeps: [
-          { id: 'sp_ig_1', quarter: 'T1', text: 'Marco T1: chegar a 7.400 seguidores (+1.400/mês)', done: false },
-          { id: 'sp_ig_2', quarter: 'T2', text: 'Marco T2: chegar a 11.600 seguidores', done: false },
-          { id: 'sp_ig_3', quarter: 'T3', text: 'Marco T3: chegar a 15.800 seguidores', done: false },
-          { id: 'sp_ig_4', quarter: 'T4', text: 'Marco T4: bater 20.000 seguidores', done: false }
+          { id: 'sp_ig_1', quarter: 'T1', text: 'Passo 1: Definir 3 pilares de conteúdo (vida em Portugal, rotina e bastidores) e chegar a 7.400 seguidores', done: false },
+          { id: 'sp_ig_2', quarter: 'T2', text: 'Passo 2: Publicar 4+ Reels/semana analisando ganchos e salvamentos até 11.600 seguidores', done: false },
+          { id: 'sp_ig_3', quarter: 'T3', text: 'Passo 3: Fortalecer Stories/DM e fechar primeiras parcerias chegando a 15.800 seguidores', done: false },
+          { id: 'sp_ig_4', quarter: 'T4', text: 'Passo 4: Escalar formatos campeões e consolidar 20.000 seguidores engajados', done: false }
         ]
       },
       {
         id: 'goal_trafego',
         title: 'Dominar Tráfego Pago (nível avançado)',
+        habitLink: 'Hábito diário: 20 min de aula, análise de métricas ou criativo constroem domínio técnico sem sobrecarga.',
         priority: 'alta',
         quarters: ['T1', 'T2', 'T3', 'T4'],
         progress: 0,
         metric: null,
         substeps: [
-          { id: 'sp_tr_1', quarter: 'T1', text: 'T1: Fundamentos + Meta Ads', done: false },
-          { id: 'sp_tr_2', quarter: 'T2', text: 'T2: Testes de criativos e métricas', done: false },
-          { id: 'sp_tr_3', quarter: 'T3', text: 'T3: Otimização e escala com baixo orçamento', done: false },
-          { id: 'sp_tr_4', quarter: 'T4', text: 'T4: Resultado consistente / ROI ou clientes próprios', done: false }
+          { id: 'sp_tr_1', quarter: 'T1', text: 'Passo 1: Dominar fundamentos, estrutura de conta, Pixel/API e primeiras campanhas no Meta Ads', done: false },
+          { id: 'sp_tr_2', quarter: 'T2', text: 'Passo 2: Rodar testes práticos de criativos e públicos acompanhando CTR, CPC e custo por lead', done: false },
+          { id: 'sp_tr_3', quarter: 'T3', text: 'Passo 3: Otimizar campanhas e escalar resultados com orçamento controlado', done: false },
+          { id: 'sp_tr_4', quarter: 'T4', text: 'Passo 4: Gerar ROI consistente em projetos próprios ou carteira de clientes', done: false }
         ]
       },
       {
         id: 'goal_receita',
         title: 'Sair do atendimento de leads',
+        habitLink: 'Hábito diário: constância em Tráfego Pago, Audiência e entregas cria sua renda independente em €.',
         priority: 'alta',
         quarters: ['T1', 'T2', 'T3', 'T4'],
         progress: 0,
@@ -289,15 +324,16 @@
           note: 'Receita independente (edite sua meta em €/mês)'
         },
         substeps: [
-          { id: 'sp_rc_1', quarter: 'T1', text: 'Definir oferta/serviço independente e meta exata em €/mês', done: false },
-          { id: 'sp_rc_2', quarter: 'T2', text: 'Validar primeiras vendas / clientes próprios recorrentes', done: false },
-          { id: 'sp_rc_3', quarter: 'T3', text: 'Atingir receita estável e reduzir carga no atendimento de leads', done: false },
-          { id: 'sp_rc_4', quarter: 'T4', text: 'Concluir transição com receita independente em €/mês', done: false }
+          { id: 'sp_rc_1', quarter: 'T1', text: 'Passo 1: Definir oferta independente (serviço/gestão/produto) e meta mensal exata em €', done: false },
+          { id: 'sp_rc_2', quarter: 'T2', text: 'Passo 2: Fechar os primeiros clientes próprios ou vendas recorrentes validando a entrega', done: false },
+          { id: 'sp_rc_3', quarter: 'T3', text: 'Passo 3: Atingir receita mensal estável e reduzir gradualmente horas no atendimento de leads', done: false },
+          { id: 'sp_rc_4', quarter: 'T4', text: 'Passo 4: Concluir a transição com autonomia total de agenda e renda em €/mês', done: false }
         ]
       },
       {
         id: 'goal_reserva',
         title: 'Reserva financeira: € 8.000 → € 20.000',
+        habitLink: 'Hábito diário: registrar gastos em 2 min e adiar compras por impulso protege seu aporte mensal.',
         priority: 'alta',
         quarters: ['T1', 'T2', 'T3', 'T4'],
         progress: 40,
@@ -309,15 +345,16 @@
           note: 'Meta: +€ 1.000/mês em média'
         },
         substeps: [
-          { id: 'sp_rs_1', quarter: 'T1', text: 'Marco T1: reserva em € 11.000', done: false },
-          { id: 'sp_rs_2', quarter: 'T2', text: 'Marco T2: reserva em € 14.000', done: false },
-          { id: 'sp_rs_3', quarter: 'T3', text: 'Marco T3: reserva em € 17.000', done: false },
-          { id: 'sp_rs_4', quarter: 'T4', text: 'Marco T4: reserva em € 20.000', done: false }
+          { id: 'sp_rs_1', quarter: 'T1', text: 'Passo 1: Mapear gastos fixos em € e separar aporte mensal automático até chegar a € 11.000', done: false },
+          { id: 'sp_rs_2', quarter: 'T2', text: 'Passo 2: Revisar despesas todo domingo e cortar excessos até bater € 14.000', done: false },
+          { id: 'sp_rs_3', quarter: 'T3', text: 'Passo 3: Direcionar parte das novas receitas para a reserva até alcançar € 17.000', done: false },
+          { id: 'sp_rs_4', quarter: 'T4', text: 'Passo 4: Consolidar a reserva de € 20.000 com segurança e tranquilidade', done: false }
         ]
       },
       {
         id: 'goal_corpo',
         title: 'Corpo: 4 treinos/semana e meta de peso (65 kg)',
+        habitLink: 'Hábito diário: treino, caminhada de 30 min ou bater água + proteína mantêm a consistência até os 65 kg.',
         priority: 'media',
         quarters: ['T1', 'T2', 'T3', 'T4'],
         progress: 0,
@@ -329,15 +366,16 @@
           note: 'Meta: 65 kg · 4 treinos/semana'
         },
         substeps: [
-          { id: 'sp_cp_1', quarter: 'T1', text: 'Consolidar consistência de 4 treinos/semana', done: false },
-          { id: 'sp_cp_2', quarter: 'T2', text: 'Acompanhar evolução mensal de peso e medidas', done: false },
-          { id: 'sp_cp_3', quarter: 'T3', text: 'Ajustar rotina alimentar e intensidade dos treinos', done: false },
-          { id: 'sp_cp_4', quarter: 'T4', text: 'Consolidar meta de 65 kg com sustentabilidade', done: false }
+          { id: 'sp_cp_1', quarter: 'T1', text: 'Passo 1: Encaixar 4 treinos/semana na agenda e bater a meta diária de água + proteína', done: false },
+          { id: 'sp_cp_2', quarter: 'T2', text: 'Passo 2: Acompanhar peso e medidas quinzenalmente ajustando alimentação sem extremismos', done: false },
+          { id: 'sp_cp_3', quarter: 'T3', text: 'Passo 3: Aumentar progressão de cargas/intensidade mantendo 4 treinos fixos', done: false },
+          { id: 'sp_cp_4', quarter: 'T4', text: 'Passo 4: Atingir e sustentar os 65 kg com energia, disposição e rotina leve', done: false }
         ]
       },
       {
         id: 'goal_viagens',
         title: 'Viajar para 5 países',
+        habitLink: 'Hábito diário: cuidar do caixa (€) e da organização semanal financia e viabiliza cada viagem.',
         priority: 'baixa',
         quarters: ['T1', 'T2', 'T3', 'T4'],
         progress: 0,
@@ -348,11 +386,11 @@
           note: 'Marque cada destino concluído'
         },
         substeps: [
-          { id: 'sp_vg_1', quarter: 'T1', text: 'País 1', done: false },
-          { id: 'sp_vg_2', quarter: 'T2', text: 'País 2', done: false },
-          { id: 'sp_vg_3', quarter: 'T3', text: 'País 3', done: false },
-          { id: 'sp_vg_4', quarter: 'T3', text: 'País 4', done: false },
-          { id: 'sp_vg_5', quarter: 'T4', text: 'País 5', done: false }
+          { id: 'sp_vg_1', quarter: 'T1', text: 'Passo 1: Listar 5 destinos na Europa e definir orçamento + janela de viagem para o País 1', done: false },
+          { id: 'sp_vg_2', quarter: 'T2', text: 'Passo 2: Planejar e realizar a viagem ao País 2 com custos dentro do orçamento', done: false },
+          { id: 'sp_vg_3', quarter: 'T3', text: 'Passo 3: Planejar e realizar a viagem ao País 3', done: false },
+          { id: 'sp_vg_4', quarter: 'T3', text: 'Passo 4: Planejar e realizar a viagem ao País 4', done: false },
+          { id: 'sp_vg_5', quarter: 'T4', text: 'Passo 5: Concluir a viagem ao País 5 celebrando o ano', done: false }
         ]
       }
     ];
@@ -401,7 +439,7 @@
       {
         id: 'dream_portugal',
         title: 'Estabilização em Portugal 🇵🇹',
-        phrase: 'Lar seguro + escola do meu filho',
+        phrase: 'Docs, lar, escola do Killian e rotina',
         theme: 'grad-1',
         image: ''
       },
@@ -452,7 +490,8 @@
       },
       migrations: {
         faithV1: true,
-        dreamEmojisV1: true
+        dreamEmojisV1: true,
+        clarityV1: true
       },
       dreams: createDefaultDreams(),
       dailyLogs: {},
@@ -519,6 +558,47 @@
       });
     }
 
+    const alreadyMigratedClarity = Boolean(data.migrations && data.migrations.clarityV1);
+    if (!alreadyMigratedClarity) {
+      dreams = dreams.map((d) => {
+        if (d.id === 'dream_portugal' && (!d.phrase || d.phrase === 'Lar seguro + escola do meu filho')) {
+          return { ...d, phrase: 'Docs, lar, escola do Killian e rotina' };
+        }
+        return d;
+      });
+
+      const defaultGoalsById = {};
+      createDefaultGoals().forEach((g) => {
+        defaultGoalsById[g.id] = g;
+      });
+
+      goals = goals.map((g) => {
+        const def = defaultGoalsById[g.id];
+        if (!def) return g;
+        const nextGoal = { ...g };
+        if (!nextGoal.habitLink && def.habitLink) {
+          nextGoal.habitLink = def.habitLink;
+        }
+        if (g.id === 'goal_portugal' && g.title === 'Estabilização legal em Portugal + escola do meu filho') {
+          nextGoal.title = def.title;
+        }
+        const existingSubs = Array.isArray(g.substeps) ? g.substeps : [];
+        const doneById = {};
+        existingSubs.forEach((s) => {
+          if (s && s.id) doneById[s.id] = Boolean(s.done);
+        });
+        const customSubs = existingSubs.filter((s) => s && !/^sp_[a-z]+_\d+$/.test(String(s.id || '')));
+        if (existingSubs.length === 0 || existingSubs.some((s) => s && /^sp_[a-z]+_\d+$/.test(String(s.id || '')))) {
+          const updatedDefaults = def.substeps.map((s) => ({
+            ...s,
+            done: Boolean(doneById[s.id])
+          }));
+          nextGoal.substeps = updatedDefaults.concat(customSubs);
+        }
+        return nextGoal;
+      });
+    }
+
     return {
       version: 2,
       settings: {
@@ -527,7 +607,8 @@
       },
       migrations: {
         faithV1: true,
-        dreamEmojisV1: true
+        dreamEmojisV1: true,
+        clarityV1: true
       },
       dreams,
       dailyLogs: data.dailyLogs && typeof data.dailyLogs === 'object' ? data.dailyLogs : {},
@@ -555,6 +636,7 @@
     selectedDate: toDateKey(new Date()),
     ideaFilter: 'todas',
     quarterFilter: 'todos',
+    expandedHabits: new Set(),
     expandedGoals: new Set(),
     editingMetricGoalId: null,
     editingReviewWeekKey: null,
@@ -937,19 +1019,40 @@
     // Weekly Progress Card
     updateWeeklyProgressUI();
 
-    // 6 Daily Checkboxes (2-column colorful grid)
+    // 6 Daily Checkboxes (2-column colorful grid with quick "?" examples)
     const dayLog = getDayLog(ui.selectedDate);
     const habitsList = document.getElementById('habits-list');
     habitsList.innerHTML = HABITS.map((habit) => {
       const checked = Boolean(dayLog[habit.id]);
+      const helpOpen = ui.expandedHabits.has(habit.id);
+      const examples = Array.isArray(habit.examples) ? habit.examples : [];
       return `
-        <button type="button" class="habit-item habit-tone-${habit.id}${checked ? ' is-checked' : ''}" data-habit-id="${habit.id}" aria-pressed="${checked ? 'true' : 'false'}">
-          <span class="check-box" aria-hidden="true">${CHECK_ICON}</span>
-          <span class="habit-content">
-            <span class="habit-title">${escapeHtml(habit.title)} ${habit.emoji}</span>
-            <span class="habit-desc">${escapeHtml(habit.desc)}</span>
-          </span>
-        </button>
+        <div class="habit-item habit-tone-${habit.id}${checked ? ' is-checked' : ''}${helpOpen ? ' is-help-open' : ''}" data-habit-card="${habit.id}">
+          <div class="habit-item-main">
+            <button type="button" class="habit-toggle" data-habit-id="${habit.id}" aria-pressed="${checked ? 'true' : 'false'}">
+              <span class="check-box" aria-hidden="true">${CHECK_ICON}</span>
+              <span class="habit-content">
+                <span class="habit-title">${escapeHtml(habit.title)} ${habit.emoji}</span>
+                <span class="habit-desc">${escapeHtml(habit.desc)}</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              class="habit-help-btn${helpOpen ? ' is-active' : ''}"
+              data-habit-help="${habit.id}"
+              aria-expanded="${helpOpen ? 'true' : 'false'}"
+              aria-controls="habit-examples-${habit.id}"
+              aria-label="Ver exemplos rápidos de ${escapeHtml(habit.title)}"
+              title="Exemplos rápidos"
+            >?</button>
+          </div>
+          <div id="habit-examples-${habit.id}" class="habit-examples"${helpOpen ? '' : ' hidden'}>
+            <div class="habit-examples-label">Ideias para hoje:</div>
+            <ul class="habit-examples-list">
+              ${examples.map((ex) => `<li class="habit-example-item">${escapeHtml(ex)}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
       `;
     }).join('');
 
@@ -1142,6 +1245,7 @@
               </div>
 
               <h3 class="goal-title">${escapeHtml(goal.title)}</h3>
+              ${goal.habitLink ? `<p class="goal-habit-link">${escapeHtml(goal.habitLink)}</p>` : ''}
 
               ${isCorpo ? `<span class="goal-live-sync">${weeklyWorkouts}/4 treinos nesta semana (sincronizado com Hoje)</span>` : ''}
               ${isFe ? `<span class="goal-live-sync goal-live-sync-faith">${weeklyFaith}/7 devocionais nesta semana (sincronizado com Hoje)</span>` : ''}
@@ -1606,8 +1710,24 @@
       renderHoje();
     });
 
-    // Daily habits toggle (surgical DOM update — does not rebuild carousel or lists)
+    // Daily habits toggle & "?" quick examples (surgical DOM update — does not rebuild carousel or lists)
     document.getElementById('habits-list').addEventListener('click', (e) => {
+      const helpBtn = e.target.closest('[data-habit-help]');
+      if (helpBtn) {
+        e.stopPropagation();
+        const habitId = helpBtn.dataset.habitHelp;
+        const card = helpBtn.closest('[data-habit-card]');
+        const panel = document.getElementById('habit-examples-' + habitId);
+        const nextOpen = !ui.expandedHabits.has(habitId);
+        if (nextOpen) ui.expandedHabits.add(habitId);
+        else ui.expandedHabits.delete(habitId);
+        helpBtn.classList.toggle('is-active', nextOpen);
+        helpBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        if (card) card.classList.toggle('is-help-open', nextOpen);
+        if (panel) panel.hidden = !nextOpen;
+        return;
+      }
+
       const btn = e.target.closest('[data-habit-id]');
       if (!btn) return;
       const habitId = btn.dataset.habitId;
@@ -1618,7 +1738,8 @@
       state.dailyLogs[ui.selectedDate][habitId] = nextChecked;
       saveState();
 
-      btn.classList.toggle('is-checked', nextChecked);
+      const card = btn.closest('[data-habit-card]');
+      if (card) card.classList.toggle('is-checked', nextChecked);
       btn.setAttribute('aria-pressed', nextChecked ? 'true' : 'false');
       updateWeeklyProgressUI();
       updateSelectedDayDotsUI();

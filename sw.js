@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'meu2027-v18';
+const CACHE_NAME = 'meu2027-v19';
 const ASSETS = [
   './',
   './index.html',
