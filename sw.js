@@ -1,11 +1,11 @@
 'use strict';
 
-const CACHE_NAME = 'meu2027-v21';
+const CACHE_NAME = 'meu2027-v22';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
+  './styles.css?v=22',
+  './app.js?v=22',
   './manifest.json?v=2',
   './icon.png?v=2'
 ];
@@ -42,7 +42,7 @@ self.addEventListener('fetch', (event) => {
 
   if (isCoreAsset) {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-cache' })
         .then((response) => {
           if (response && response.status === 200 && response.type === 'basic') {
             const clone = response.clone();
