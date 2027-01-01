@@ -1,11 +1,11 @@
 'use strict';
 
-const CACHE_NAME = 'meu2027-v22';
+const CACHE_NAME = 'meu2027-v23';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=22',
-  './app.js?v=22',
+  './styles.css?v=23',
+  './app.js?v=23',
   './manifest.json?v=2',
   './icon.png?v=2'
 ];

@@ -11,7 +11,8 @@
     dream_instagram: './imagens/instagram.jpg',
     dream_trafego: './imagens/trafego.jpg',
     dream_corpo: './imagens/corpo.jpg',
-    dream_reserva_viagens: './imagens/viagens.jpg',
+    dream_reserva: './imagens/reserva.jpg',
+    dream_viagens: './imagens/viagens.jpg',
     dream_deus: './imagens/fe.jpg'
   };
 
@@ -521,10 +522,17 @@
         image: ''
       },
       {
-        id: 'dream_reserva_viagens',
-        title: 'Reserva € 20k & 5 Países 🌍',
-        phrase: 'Liberdade para viajar',
+        id: 'dream_reserva',
+        title: 'Reserva € 20k 💰',
+        phrase: 'Segurança financeira e liberdade',
         theme: 'grad-5',
+        image: ''
+      },
+      {
+        id: 'dream_viagens',
+        title: 'Conhecer 5 Países 🌍',
+        phrase: 'Portugal ✓ + 4 novos destinos',
+        theme: 'grad-3',
         image: ''
       },
       {
@@ -549,7 +557,8 @@
         dreamEmojisV1: true,
         clarityV1: true,
         milestonesV1: true,
-        goalsV2: true
+        goalsV2: true,
+        dreams7V1: true
       },
       dreams: createDefaultDreams(),
       dailyLogs: {},
@@ -726,6 +735,24 @@
         });
     }
 
+    const alreadyMigratedDreams7 = Boolean(data.migrations && data.migrations.dreams7V1);
+    if (!alreadyMigratedDreams7) {
+      const defDreams = createDefaultDreams();
+      const defReserva = defDreams.find((d) => d.id === 'dream_reserva');
+      const defViagens = defDreams.find((d) => d.id === 'dream_viagens');
+      const combinedIdx = dreams.findIndex((d) => d.id === 'dream_reserva_viagens');
+      if (combinedIdx >= 0 && defReserva && defViagens) {
+        dreams.splice(combinedIdx, 1, { ...defReserva }, { ...defViagens });
+      } else {
+        if (defReserva && !dreams.some((d) => d.id === 'dream_reserva')) {
+          dreams.push({ ...defReserva });
+        }
+        if (defViagens && !dreams.some((d) => d.id === 'dream_viagens')) {
+          dreams.push({ ...defViagens });
+        }
+      }
+    }
+
     return {
       version: 2,
       settings: {
@@ -737,7 +764,8 @@
         dreamEmojisV1: true,
         clarityV1: true,
         milestonesV1: true,
-        goalsV2: true
+        goalsV2: true,
+        dreams7V1: true
       },
       dreams,
       dailyLogs: data.dailyLogs && typeof data.dailyLogs === 'object' ? data.dailyLogs : {},
